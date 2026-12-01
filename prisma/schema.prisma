@@ -98,6 +98,7 @@ model Studio {
   id            Int     @id @default(autoincrement())
   cinemaId Int
   name          String
+  movieTitle    String?
   totalCapacity Int
   
   cinema        Cinema     @relation(fields: [cinemaId], references: [id], onDelete: Cascade)

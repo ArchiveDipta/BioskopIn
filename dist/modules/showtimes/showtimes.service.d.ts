@@ -25,6 +25,7 @@ export declare class ShowtimesService {
             id: number;
             name: string;
             cinemaId: number;
+            movieTitle: string | null;
             totalCapacity: number;
         };
     } & {
@@ -56,6 +57,7 @@ export declare class ShowtimesService {
             id: number;
             name: string;
             cinemaId: number;
+            movieTitle: string | null;
             totalCapacity: number;
         };
     } & {
@@ -87,6 +89,7 @@ export declare class ShowtimesService {
             id: number;
             name: string;
             cinemaId: number;
+            movieTitle: string | null;
             totalCapacity: number;
         };
     } & {

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateCinemaDto } from './dto/create-cinema.dto';
+import { STUDIO_SHOWTIMES_INCLUDE, formatStudioWithMovieTitle } from '../studios/studio.utils';
 
 @Injectable()
 export class CinemasService {
@@ -13,21 +14,37 @@ export class CinemasService {
   }
 
   async findAll(city?: string) {
-    return this.prisma.cinema.findMany({
+    const cinemas = await this.prisma.cinema.findMany({
       where: city ? { city } : undefined,
       include: {
-        studios: true,
-      }
+        studios: {
+          include: STUDIO_SHOWTIMES_INCLUDE,
+        },
+      },
     });
+
+    return cinemas.map((cinema) => ({
+      ...cinema,
+      studios: cinema.studios.map(formatStudioWithMovieTitle),
+    }));
   }
 
   async findOne(id: number) {
-    return this.prisma.cinema.findUnique({
+    const cinema = await this.prisma.cinema.findUnique({
       where: { id },
       include: {
-        studios: true,
-      }
+        studios: {
+          include: STUDIO_SHOWTIMES_INCLUDE,
+        },
+      },
     });
+
+    if (!cinema) return null;
+
+    return {
+      ...cinema,
+      studios: cinema.studios.map(formatStudioWithMovieTitle),
+    };
   }
 
   async remove(id: number) {

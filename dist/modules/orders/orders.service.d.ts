@@ -36,6 +36,7 @@ export declare class OrdersService {
                     id: number;
                     name: string;
                     cinemaId: number;
+                    movieTitle: string | null;
                     totalCapacity: number;
                 };
             } & {
@@ -114,6 +115,7 @@ export declare class OrdersService {
                     id: number;
                     name: string;
                     cinemaId: number;
+                    movieTitle: string | null;
                     totalCapacity: number;
                 };
             } & {
@@ -217,6 +219,7 @@ export declare class OrdersService {
                         id: number;
                         name: string;
                         cinemaId: number;
+                        movieTitle: string | null;
                         totalCapacity: number;
                     };
                 } & {
@@ -301,6 +304,7 @@ export declare class OrdersService {
                     id: number;
                     name: string;
                     cinemaId: number;
+                    movieTitle: string | null;
                     totalCapacity: number;
                 };
             } & {
@@ -379,6 +383,7 @@ export declare class OrdersService {
                     id: number;
                     name: string;
                     cinemaId: number;
+                    movieTitle: string | null;
                     totalCapacity: number;
                 };
             } & {
@@ -462,6 +467,7 @@ export declare class OrdersService {
                     id: number;
                     name: string;
                     cinemaId: number;
+                    movieTitle: string | null;
                     totalCapacity: number;
                 };
             } & {

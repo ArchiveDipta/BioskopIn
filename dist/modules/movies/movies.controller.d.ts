@@ -45,6 +45,7 @@ export declare class MoviesController {
                 id: number;
                 name: string;
                 cinemaId: number;
+                movieTitle: string | null;
                 totalCapacity: number;
             };
         } & {

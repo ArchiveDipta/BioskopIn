@@ -46,6 +46,7 @@ export declare class MoviesService {
                 id: number;
                 name: string;
                 cinemaId: number;
+                movieTitle: string | null;
                 totalCapacity: number;
             };
         } & {

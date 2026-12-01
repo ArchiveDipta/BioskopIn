@@ -27,6 +27,7 @@ export declare class ShowtimesController {
             id: number;
             name: string;
             cinemaId: number;
+            movieTitle: string | null;
             totalCapacity: number;
         };
     } & {
@@ -64,6 +65,7 @@ export declare class ShowtimesController {
             id: number;
             name: string;
             cinemaId: number;
+            movieTitle: string | null;
             totalCapacity: number;
         };
     } & {
@@ -95,6 +97,7 @@ export declare class ShowtimesController {
             id: number;
             name: string;
             cinemaId: number;
+            movieTitle: string | null;
             totalCapacity: number;
         };
     } & {

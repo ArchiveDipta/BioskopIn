@@ -16,6 +16,7 @@ exports.StudiosController = void 0;
 const common_1 = require("@nestjs/common");
 const studios_service_1 = require("./studios.service");
 const create_studio_dto_1 = require("./dto/create-studio.dto");
+const update_studio_dto_1 = require("./dto/update-studio.dto");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const roles_guard_1 = require("../../common/guards/roles.guard");
@@ -28,11 +29,14 @@ let StudiosController = class StudiosController {
     create(createStudioDto) {
         return this.studiosService.create(createStudioDto);
     }
-    findAll(cinemaId) {
-        return this.studiosService.findAll(cinemaId);
+    findAll(cinemaId, movieTitle) {
+        return this.studiosService.findAll(cinemaId, movieTitle);
     }
     findOne(id) {
         return this.studiosService.findOne(id);
+    }
+    update(id, updateStudioDto) {
+        return this.studiosService.update(id, updateStudioDto);
     }
     remove(id) {
         return this.studiosService.remove(id);
@@ -54,9 +58,11 @@ __decorate([
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({ summary: 'Melihat semua studio' }),
     (0, swagger_1.ApiQuery)({ name: 'cinemaId', required: false, description: 'Filter berdasarkan ID Bioskop' }),
+    (0, swagger_1.ApiQuery)({ name: 'movieTitle', required: false, description: 'Filter berdasarkan judul film yang ditampilkan' }),
     __param(0, (0, common_1.Query)('cinemaId', new common_1.ParseIntPipe({ optional: true }))),
+    __param(1, (0, common_1.Query)('movieTitle')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
+    __metadata("design:paramtypes", [Number, String]),
     __metadata("design:returntype", void 0)
 ], StudiosController.prototype, "findAll", null);
 __decorate([
@@ -67,6 +73,18 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", void 0)
 ], StudiosController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('ADMIN'),
+    (0, swagger_1.ApiOperation)({ summary: 'Mengubah data studio termasuk judul film yang ditampilkan (Khusus Admin)' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, update_studio_dto_1.UpdateStudioDto]),
+    __metadata("design:returntype", void 0)
+], StudiosController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
     (0, swagger_1.ApiBearerAuth)(),

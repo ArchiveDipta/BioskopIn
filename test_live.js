@@ -56,14 +56,31 @@ async function run() {
   console.log('   Status Admin:', regAdmin.status, '| User 1:', regUser1.status);
 
   // 2. Setup Bioskop, Studio, Film, F&B, dan Jadwal
-  console.log('\n2. Setup Bioskop, Studio, Film, dan Jadwal...');
+  console.log('\n2. Setup Bioskop, Studio (dengan movieTitle), Film, dan Jadwal...');
   const cinema = await request('POST', '/cinemas', { name: 'XXI Kota Kasablanka ' + ts, city: 'Jakarta' }, adminToken);
-  const studio = await request('POST', '/studios', { cinemaId: cinema.body.id, name: 'Studio 1 IMAX', rows: 2, seatsPerRow: 4 }, adminToken);
+  const studio = await request('POST', '/studios', { cinemaId: cinema.body.id, name: 'Studio 1 IMAX', movieTitle: 'Dune: Part Two', rows: 2, seatsPerRow: 4 }, adminToken);
+  if (studio.status !== 201 || studio.body.movieTitle !== 'Dune: Part Two') {
+    throw new Error('Gagal membuat studio dengan movieTitle: ' + JSON.stringify(studio.body));
+  }
+  const patchedStudio = await request('PATCH', `/studios/${studio.body.id}`, { movieTitle: 'Gladiator II' }, adminToken);
+  if (patchedStudio.status !== 200 || patchedStudio.body.movieTitle !== 'Gladiator II') {
+    throw new Error('Gagal update movieTitle di studio: ' + JSON.stringify(patchedStudio.body));
+  }
+  const studioAuto = await request('POST', '/studios', { cinemaId: cinema.body.id, name: 'Studio 2 Regular', rows: 2, seatsPerRow: 4 }, adminToken);
   const movie = await request('POST', '/movies', { title: 'Gladiator II', duration: 150, category: 'Action' }, adminToken);
   const startTime = new Date(Date.now() + 86400000).toISOString();
   const showtime = await request('POST', '/showtimes', { movieId: movie.body.id, studioId: studio.body.id, startTime, price: 60000 }, adminToken);
+  await request('POST', '/showtimes', { movieId: movie.body.id, studioId: studioAuto.body.id, startTime, price: 45000 }, adminToken);
+  const studioAutoDetail = await request('GET', `/studios/${studioAuto.body.id}`);
+  if (studioAutoDetail.status !== 200 || studioAutoDetail.body.movieTitle !== 'Gladiator II') {
+    throw new Error('Fallback movieTitle dari showtime gagal: ' + JSON.stringify(studioAutoDetail.body));
+  }
+  const studioFilter = await request('GET', `/studios?cinemaId=${cinema.body.id}&movieTitle=Gladiator`);
+  if (studioFilter.status !== 200 || studioFilter.body.length < 2) {
+    throw new Error('Filter studio berdasarkan movieTitle gagal: ' + JSON.stringify(studioFilter.body));
+  }
   const popcorn = await request('POST', '/foods', { name: 'Popcorn Salty Medium', price: 30000, category: 'SNACK' }, adminToken);
-  console.log('   Bioskop ID:', cinema.body.id, '| Studio ID:', studio.body.id, '| Film ID:', movie.body.id, '| Showtime ID:', showtime.body.id);
+  console.log('   Bioskop ID:', cinema.body.id, '| Studio ID:', studio.body.id, '| MovieTitle:', studioAutoDetail.body.movieTitle, '| Film ID:', movie.body.id, '| Showtime ID:', showtime.body.id);
 
   // 3. Testing Seat Hold
   console.log('\n3. Testing Kunci Kursi (Seat Hold 10 Menit)...');

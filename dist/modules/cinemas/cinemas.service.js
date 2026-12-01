@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CinemasService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../prisma/prisma.service");
+const studio_utils_1 = require("../studios/studio.utils");
 let CinemasService = class CinemasService {
     prisma;
     constructor(prisma) {
@@ -23,20 +24,34 @@ let CinemasService = class CinemasService {
         });
     }
     async findAll(city) {
-        return this.prisma.cinema.findMany({
+        const cinemas = await this.prisma.cinema.findMany({
             where: city ? { city } : undefined,
             include: {
-                studios: true,
-            }
+                studios: {
+                    include: studio_utils_1.STUDIO_SHOWTIMES_INCLUDE,
+                },
+            },
         });
+        return cinemas.map((cinema) => ({
+            ...cinema,
+            studios: cinema.studios.map(studio_utils_1.formatStudioWithMovieTitle),
+        }));
     }
     async findOne(id) {
-        return this.prisma.cinema.findUnique({
+        const cinema = await this.prisma.cinema.findUnique({
             where: { id },
             include: {
-                studios: true,
-            }
+                studios: {
+                    include: studio_utils_1.STUDIO_SHOWTIMES_INCLUDE,
+                },
+            },
         });
+        if (!cinema)
+            return null;
+        return {
+            ...cinema,
+            studios: cinema.studios.map(studio_utils_1.formatStudioWithMovieTitle),
+        };
     }
     async remove(id) {
         return this.prisma.cinema.delete({
