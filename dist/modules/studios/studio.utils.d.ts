@@ -3,10 +3,12 @@ export declare const STUDIO_SHOWTIMES_INCLUDE: {
         select: {
             id: boolean;
             title: boolean;
-            category: boolean;
+            description: boolean;
             duration: boolean;
-            ageRating: boolean;
             posterUrl: boolean;
+            trailerUrl: boolean;
+            category: boolean;
+            ageRating: boolean;
         };
     };
     showtimes: {
@@ -15,10 +17,12 @@ export declare const STUDIO_SHOWTIMES_INCLUDE: {
                 select: {
                     id: boolean;
                     title: boolean;
-                    category: boolean;
+                    description: boolean;
                     duration: boolean;
-                    ageRating: boolean;
                     posterUrl: boolean;
+                    trailerUrl: boolean;
+                    category: boolean;
+                    ageRating: boolean;
                 };
             };
         };
@@ -30,10 +34,12 @@ export declare const STUDIO_SHOWTIMES_INCLUDE: {
 export interface MovieSummary {
     id: number;
     title: string;
-    category: string | null;
+    description: string | null;
     duration: number;
-    ageRating: string | null;
     posterUrl: string | null;
+    trailerUrl: string | null;
+    category: string | null;
+    ageRating: string | null;
 }
 interface StudioWithShowtimes {
     movieTitle: string | null;

@@ -5,10 +5,12 @@ exports.formatStudioWithMovieTitle = formatStudioWithMovieTitle;
 const MOVIE_SUMMARY_SELECT = {
     id: true,
     title: true,
-    category: true,
+    description: true,
     duration: true,
-    ageRating: true,
     posterUrl: true,
+    trailerUrl: true,
+    category: true,
+    ageRating: true,
 };
 exports.STUDIO_SHOWTIMES_INCLUDE = {
     movie: {

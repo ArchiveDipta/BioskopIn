@@ -48,7 +48,7 @@ export class StudiosService {
 
       return {
         movieId: movie.id,
-        movieTitle: movieTitle?.trim() || movie.title,
+        movieTitle: movie.title,
       };
     }
 

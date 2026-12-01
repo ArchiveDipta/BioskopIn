@@ -44,7 +44,7 @@ let StudiosService = class StudiosService {
             }
             return {
                 movieId: movie.id,
-                movieTitle: movieTitle?.trim() || movie.title,
+                movieTitle: movie.title,
             };
         }
         if (movieTitle !== undefined) {

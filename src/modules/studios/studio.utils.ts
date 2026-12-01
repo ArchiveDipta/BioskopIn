@@ -1,10 +1,12 @@
 const MOVIE_SUMMARY_SELECT = {
   id: true,
   title: true,
-  category: true,
+  description: true,
   duration: true,
-  ageRating: true,
   posterUrl: true,
+  trailerUrl: true,
+  category: true,
+  ageRating: true,
 };
 
 export const STUDIO_SHOWTIMES_INCLUDE = {
@@ -26,10 +28,12 @@ export const STUDIO_SHOWTIMES_INCLUDE = {
 export interface MovieSummary {
   id: number;
   title: string;
-  category: string | null;
+  description: string | null;
   duration: number;
-  ageRating: string | null;
   posterUrl: string | null;
+  trailerUrl: string | null;
+  category: string | null;
+  ageRating: string | null;
 }
 
 interface StudioWithShowtimes {

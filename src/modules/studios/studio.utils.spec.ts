@@ -19,10 +19,12 @@ describe('formatStudioWithMovieTitle', () => {
           movie: {
             id: 2,
             title: 'Gladiator II',
+            description: null,
             category: 'Aksi',
             duration: 150,
             ageRating: 'R13+',
             posterUrl: null,
+            trailerUrl: null,
           },
         },
         {
@@ -30,10 +32,12 @@ describe('formatStudioWithMovieTitle', () => {
           movie: {
             id: 1,
             title: 'Interstellar',
+            description: null,
             category: 'Fiksi',
             duration: 169,
             ageRating: 'SU',
             posterUrl: null,
+            trailerUrl: null,
           },
         },
       ],
@@ -68,10 +72,12 @@ describe('formatStudioWithMovieTitle', () => {
           movie: {
             id: 1,
             title: 'Old Movie',
+            description: null,
             category: 'Drama',
             duration: 120,
             ageRating: 'SU',
             posterUrl: null,
+            trailerUrl: null,
           },
         },
         {
@@ -79,10 +85,12 @@ describe('formatStudioWithMovieTitle', () => {
           movie: {
             id: 2,
             title: 'Upcoming Movie',
+            description: null,
             category: 'Horor',
             duration: 110,
             ageRating: 'R18+',
             posterUrl: null,
+            trailerUrl: null,
           },
         },
       ],

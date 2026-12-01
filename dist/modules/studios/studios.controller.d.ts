@@ -8,8 +8,10 @@ export declare class StudiosController {
         movie: {
             category: string | null;
             title: string;
+            description: string | null;
             duration: number;
             posterUrl: string | null;
+            trailerUrl: string | null;
             ageRating: string | null;
             id: number;
         } | null;
@@ -23,8 +25,10 @@ export declare class StudiosController {
             movie: {
                 category: string | null;
                 title: string;
+                description: string | null;
                 duration: number;
                 posterUrl: string | null;
+                trailerUrl: string | null;
                 ageRating: string | null;
                 id: number;
             };
@@ -61,8 +65,10 @@ export declare class StudiosController {
         movie: {
             category: string | null;
             title: string;
+            description: string | null;
             duration: number;
             posterUrl: string | null;
+            trailerUrl: string | null;
             ageRating: string | null;
             id: number;
         } | null;
@@ -76,8 +82,10 @@ export declare class StudiosController {
             movie: {
                 category: string | null;
                 title: string;
+                description: string | null;
                 duration: number;
                 posterUrl: string | null;
+                trailerUrl: string | null;
                 ageRating: string | null;
                 id: number;
             };
@@ -117,8 +125,10 @@ export declare class StudiosController {
         movie: {
             category: string | null;
             title: string;
+            description: string | null;
             duration: number;
             posterUrl: string | null;
+            trailerUrl: string | null;
             ageRating: string | null;
             id: number;
         } | null;
@@ -132,8 +142,10 @@ export declare class StudiosController {
             movie: {
                 category: string | null;
                 title: string;
+                description: string | null;
                 duration: number;
                 posterUrl: string | null;
+                trailerUrl: string | null;
                 ageRating: string | null;
                 id: number;
             };
@@ -176,8 +188,10 @@ export declare class StudiosController {
         movie: {
             category: string | null;
             title: string;
+            description: string | null;
             duration: number;
             posterUrl: string | null;
+            trailerUrl: string | null;
             ageRating: string | null;
             id: number;
         } | null;
@@ -191,8 +205,10 @@ export declare class StudiosController {
             movie: {
                 category: string | null;
                 title: string;
+                description: string | null;
                 duration: number;
                 posterUrl: string | null;
+                trailerUrl: string | null;
                 ageRating: string | null;
                 id: number;
             };
