@@ -27,7 +27,7 @@ let AppController = class AppController {
         <body style="font-family: sans-serif; text-align: center; padding: 50px;">
           <h1>BioskopIn</h1>
           <p>BioskopIn is a comprehensive movie ticketing platform. Our application allows users to securely log in, browse currently showing movies, view real-time seat availability in studios, and book tickets for their favorite showtimes seamlessly.</p>
-          <a href="/api">Buka Dokumentasi API (Swagger)</a><br><br>
+          <a href="/api/docs">Buka Dokumentasi API (Swagger)</a><br><br>
           <a href="/privacy-policy">Privacy Policy (Kebijakan Privasi)</a> | <a href="/terms-of-service">Terms of Service (Syarat & Ketentuan)</a>
         </body>
       </html>

@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ZodValidationPipe } from 'nestjs-zod';
+import { ZodValidationPipe, cleanupOpenApiDoc } from 'nestjs-zod';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 // Memperbaiki error Supabase "WebSocket not found" di Node.js < v21
@@ -12,14 +12,22 @@ async function bootstrap() {
   app.enableCors();
   app.useGlobalPipes(new ZodValidationPipe());
 
+  // Prevent browser caching on Swagger UI & OpenAPI assets so updates appear immediately
+  app.use('/api/docs', (_req: any, res: any, next: () => void) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    next();
+  });
+
   const config = new DocumentBuilder()
     .setTitle('BioskopIn API')
     .setDescription('Dokumentasi API untuk Sistem Tiket Bioskop')
-    .setVersion('1.0')
+    .setVersion('1.1')
     .addBearerAuth()
     .build();
     
-  const document = SwaggerModule.createDocument(app, config);
+  const document = cleanupOpenApiDoc(SwaggerModule.createDocument(app, config));
   SwaggerModule.setup('api/docs', app, document);
 
   await app.listen(process.env.PORT ?? 3000);

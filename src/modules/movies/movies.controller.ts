@@ -19,7 +19,7 @@ export class MoviesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @UseInterceptors(FileInterceptor('poster'))
-  @ApiConsumes('multipart/form-data', 'application/json')
+  @ApiConsumes('application/json', 'multipart/form-data')
   @ApiOperation({ summary: 'Menambahkan film baru & upload poster (Khusus Admin)' })
   create(@Body() createMovieDto: CreateMovieDto, @UploadedFile() file?: Express.Multer.File) {
     return this.moviesService.create(createMovieDto, file);
@@ -67,7 +67,7 @@ export class MoviesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @UseInterceptors(FileInterceptor('poster'))
-  @ApiConsumes('multipart/form-data', 'application/json')
+  @ApiConsumes('application/json', 'multipart/form-data')
   @ApiOperation({ summary: 'Mengubah data film & update poster (Khusus Admin)' })
   update(@Param('id', ParseIntPipe) id: number, @Body() updateMovieDto: UpdateMovieDto, @UploadedFile() file?: Express.Multer.File) {
     return this.moviesService.update(id, updateMovieDto, file);

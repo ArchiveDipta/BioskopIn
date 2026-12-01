@@ -9,13 +9,19 @@ async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
     app.enableCors();
     app.useGlobalPipes(new nestjs_zod_1.ZodValidationPipe());
+    app.use('/api/docs', (_req, res, next) => {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+        next();
+    });
     const config = new swagger_1.DocumentBuilder()
         .setTitle('BioskopIn API')
         .setDescription('Dokumentasi API untuk Sistem Tiket Bioskop')
-        .setVersion('1.0')
+        .setVersion('1.1')
         .addBearerAuth()
         .build();
-    const document = swagger_1.SwaggerModule.createDocument(app, config);
+    const document = (0, nestjs_zod_1.cleanupOpenApiDoc)(swagger_1.SwaggerModule.createDocument(app, config));
     swagger_1.SwaggerModule.setup('api/docs', app, document);
     await app.listen(process.env.PORT ?? 3000);
 }
