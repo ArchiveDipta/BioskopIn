@@ -48,7 +48,9 @@ __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)('ADMIN'),
-    (0, swagger_1.ApiOperation)({ summary: 'Membuat studio baru & kursi otomatis (Khusus Admin)' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Membuat studio baru, kursi otomatis, jadwal penayangan, & masa tayang (Khusus Admin)',
+    }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_studio_dto_1.CreateStudioDto]),
@@ -56,7 +58,7 @@ __decorate([
 ], StudiosController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Melihat semua studio' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Melihat semua studio beserta film, jadwal penayangan, & masa tayang' }),
     (0, swagger_1.ApiQuery)({ name: 'cinemaId', required: false, description: 'Filter berdasarkan ID Bioskop' }),
     (0, swagger_1.ApiQuery)({ name: 'movieTitle', required: false, description: 'Filter berdasarkan judul film yang ditampilkan' }),
     __param(0, (0, common_1.Query)('cinemaId', new common_1.ParseIntPipe({ optional: true }))),
@@ -67,7 +69,7 @@ __decorate([
 ], StudiosController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Melihat detail studio dan kursinya' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Melihat detail studio, kursi, film tayangan, jadwal penayangan, & masa tayang' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
@@ -78,7 +80,9 @@ __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)('ADMIN'),
-    (0, swagger_1.ApiOperation)({ summary: 'Mengubah data studio termasuk judul film yang ditampilkan (Khusus Admin)' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Mengubah data studio (judul film, jadwal penayangan, masa tayang, tata letak kursi) (Khusus Admin)',
+    }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),

@@ -13,8 +13,8 @@ export declare class AuthService {
         message: string;
         access_token: string;
         user: {
-            id: number;
             name: string | null;
+            id: number;
             email: string | null;
             emailVerified: Date | null;
             image: string | null;
@@ -26,8 +26,8 @@ export declare class AuthService {
         message: string;
         access_token: string;
         user: {
-            id: number;
             name: string | null;
+            id: number;
             email: string | null;
             emailVerified: Date | null;
             image: string | null;
@@ -38,8 +38,8 @@ export declare class AuthService {
     validateOAuthLogin(profile: any): Promise<{
         access_token: string;
         user: {
-            id: number;
             name: string | null;
+            id: number;
             email: string | null;
             emailVerified: Date | null;
             image: string | null;
@@ -50,8 +50,8 @@ export declare class AuthService {
     verifyAndroidToken(idToken: string): Promise<{
         access_token: string;
         user: {
-            id: number;
             name: string | null;
+            id: number;
             email: string | null;
             emailVerified: Date | null;
             image: string | null;

@@ -16,13 +16,15 @@ export class StudiosController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  @ApiOperation({ summary: 'Membuat studio baru & kursi otomatis (Khusus Admin)' })
+  @ApiOperation({
+    summary: 'Membuat studio baru, kursi otomatis, jadwal penayangan, & masa tayang (Khusus Admin)',
+  })
   create(@Body() createStudioDto: CreateStudioDto) {
     return this.studiosService.create(createStudioDto);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Melihat semua studio' })
+  @ApiOperation({ summary: 'Melihat semua studio beserta film, jadwal penayangan, & masa tayang' })
   @ApiQuery({ name: 'cinemaId', required: false, description: 'Filter berdasarkan ID Bioskop' })
   @ApiQuery({ name: 'movieTitle', required: false, description: 'Filter berdasarkan judul film yang ditampilkan' })
   findAll(
@@ -33,7 +35,7 @@ export class StudiosController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Melihat detail studio dan kursinya' })
+  @ApiOperation({ summary: 'Melihat detail studio, kursi, film tayangan, jadwal penayangan, & masa tayang' })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.studiosService.findOne(id);
   }
@@ -42,7 +44,9 @@ export class StudiosController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
-  @ApiOperation({ summary: 'Mengubah data studio termasuk judul film yang ditampilkan (Khusus Admin)' })
+  @ApiOperation({
+    summary: 'Mengubah data studio (judul film, jadwal penayangan, masa tayang, tata letak kursi) (Khusus Admin)',
+  })
   update(@Param('id', ParseIntPipe) id: number, @Body() updateStudioDto: UpdateStudioDto) {
     return this.studiosService.update(id, updateStudioDto);
   }

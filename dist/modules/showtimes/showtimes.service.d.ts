@@ -5,28 +5,34 @@ export declare class ShowtimesService {
     constructor(prisma: PrismaService);
     create(createShowtimeDto: CreateShowtimeDto): Promise<{
         movie: {
+            category: string | null;
             title: string;
             description: string | null;
             duration: number;
             posterUrl: string | null;
             trailerUrl: string | null;
-            category: string | null;
             ageRating: string | null;
             id: number;
         };
         studio: {
             cinema: {
-                id: number;
                 name: string;
+                id: number;
                 city: string;
                 address: string | null;
             };
         } & {
-            id: number;
             name: string;
+            id: number;
+            movieId: number | null;
             cinemaId: number;
             movieTitle: string | null;
             totalCapacity: number;
+            rows: number | null;
+            seatsPerRow: number | null;
+            screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+            startDate: Date | null;
+            endDate: Date | null;
         };
     } & {
         id: number;
@@ -37,28 +43,34 @@ export declare class ShowtimesService {
     }>;
     findAll(movieId?: number, studioId?: number, cinemaId?: number): Promise<({
         movie: {
+            category: string | null;
             title: string;
             description: string | null;
             duration: number;
             posterUrl: string | null;
             trailerUrl: string | null;
-            category: string | null;
             ageRating: string | null;
             id: number;
         };
         studio: {
             cinema: {
-                id: number;
                 name: string;
+                id: number;
                 city: string;
                 address: string | null;
             };
         } & {
-            id: number;
             name: string;
+            id: number;
+            movieId: number | null;
             cinemaId: number;
             movieTitle: string | null;
             totalCapacity: number;
+            rows: number | null;
+            seatsPerRow: number | null;
+            screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+            startDate: Date | null;
+            endDate: Date | null;
         };
     } & {
         id: number;
@@ -69,28 +81,34 @@ export declare class ShowtimesService {
     })[]>;
     findOne(id: number): Promise<{
         movie: {
+            category: string | null;
             title: string;
             description: string | null;
             duration: number;
             posterUrl: string | null;
             trailerUrl: string | null;
-            category: string | null;
             ageRating: string | null;
             id: number;
         };
         studio: {
             cinema: {
-                id: number;
                 name: string;
+                id: number;
                 city: string;
                 address: string | null;
             };
         } & {
-            id: number;
             name: string;
+            id: number;
+            movieId: number | null;
             cinemaId: number;
             movieTitle: string | null;
             totalCapacity: number;
+            rows: number | null;
+            seatsPerRow: number | null;
+            screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+            startDate: Date | null;
+            endDate: Date | null;
         };
     } & {
         id: number;

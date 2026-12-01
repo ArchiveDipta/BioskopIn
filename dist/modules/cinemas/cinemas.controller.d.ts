@@ -4,16 +4,29 @@ export declare class CinemasController {
     private readonly cinemasService;
     constructor(cinemasService: CinemasService);
     create(createCinemaDto: CreateCinemaDto): Promise<{
-        id: number;
         name: string;
+        id: number;
         city: string;
         address: string | null;
     }>;
     findAll(city?: string): Promise<{
         studios: (Omit<{
+            movie: {
+                category: string | null;
+                title: string;
+                duration: number;
+                posterUrl: string | null;
+                ageRating: string | null;
+                id: number;
+            } | null;
             showtimes: ({
                 movie: {
+                    category: string | null;
                     title: string;
+                    duration: number;
+                    posterUrl: string | null;
+                    ageRating: string | null;
+                    id: number;
                 };
             } & {
                 id: number;
@@ -23,25 +36,50 @@ export declare class CinemasController {
                 price: number;
             })[];
         } & {
-            id: number;
             name: string;
+            id: number;
+            movieId: number | null;
             cinemaId: number;
             movieTitle: string | null;
             totalCapacity: number;
+            rows: number | null;
+            seatsPerRow: number | null;
+            screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+            startDate: Date | null;
+            endDate: Date | null;
         }, "showtimes"> & {
+            rows: number | null;
+            seatsPerRow: number | null;
+            movie: import("../studios/studio.utils").MovieSummary;
             movieTitle: string | null;
             movieTitles: string[];
+            screeningTimes: string[];
+            startDate: string | Date | null;
+            endDate: string | Date | null;
         })[];
-        id: number;
         name: string;
+        id: number;
         city: string;
         address: string | null;
     }[]>;
     findOne(id: number): Promise<{
         studios: (Omit<{
+            movie: {
+                category: string | null;
+                title: string;
+                duration: number;
+                posterUrl: string | null;
+                ageRating: string | null;
+                id: number;
+            } | null;
             showtimes: ({
                 movie: {
+                    category: string | null;
                     title: string;
+                    duration: number;
+                    posterUrl: string | null;
+                    ageRating: string | null;
+                    id: number;
                 };
             } & {
                 id: number;
@@ -51,23 +89,35 @@ export declare class CinemasController {
                 price: number;
             })[];
         } & {
-            id: number;
             name: string;
+            id: number;
+            movieId: number | null;
             cinemaId: number;
             movieTitle: string | null;
             totalCapacity: number;
+            rows: number | null;
+            seatsPerRow: number | null;
+            screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+            startDate: Date | null;
+            endDate: Date | null;
         }, "showtimes"> & {
+            rows: number | null;
+            seatsPerRow: number | null;
+            movie: import("../studios/studio.utils").MovieSummary;
             movieTitle: string | null;
             movieTitles: string[];
+            screeningTimes: string[];
+            startDate: string | Date | null;
+            endDate: string | Date | null;
         })[];
-        id: number;
         name: string;
+        id: number;
         city: string;
         address: string | null;
     } | null>;
     remove(id: number): Promise<{
-        id: number;
         name: string;
+        id: number;
         city: string;
         address: string | null;
     }>;

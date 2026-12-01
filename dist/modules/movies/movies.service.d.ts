@@ -1,21 +1,38 @@
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateMovieDto } from './dto/create-movie.dto';
+import { CreateCategoryDto } from './dto/create-category.dto';
 import { StorageService } from "../storage/storage.service";
 export declare class MoviesService {
     private readonly prisma;
     private readonly storageService;
     constructor(prisma: PrismaService, storageService: StorageService);
+    private ensureDefaultCategories;
+    getCategories(): Promise<{
+        name: string;
+        id: number;
+        createdAt: Date;
+    }[]>;
+    createCategory(createCategoryDto: CreateCategoryDto): Promise<{
+        name: string;
+        id: number;
+        createdAt: Date;
+    }>;
+    removeCategory(id: number): Promise<{
+        name: string;
+        id: number;
+        createdAt: Date;
+    }>;
     create(createMovieDto: CreateMovieDto, file?: Express.Multer.File): Promise<{
+        category: string | null;
         title: string;
         description: string | null;
         duration: number;
         posterUrl: string | null;
         trailerUrl: string | null;
-        category: string | null;
         ageRating: string | null;
         id: number;
     }>;
-    findAllActive(): Promise<({
+    findAllActive(category?: string): Promise<({
         showtimes: {
             id: number;
             startTime: Date;
@@ -24,12 +41,12 @@ export declare class MoviesService {
             price: number;
         }[];
     } & {
+        category: string | null;
         title: string;
         description: string | null;
         duration: number;
         posterUrl: string | null;
         trailerUrl: string | null;
-        category: string | null;
         ageRating: string | null;
         id: number;
     })[]>;
@@ -37,17 +54,23 @@ export declare class MoviesService {
         showtimes: ({
             studio: {
                 cinema: {
-                    id: number;
                     name: string;
+                    id: number;
                     city: string;
                     address: string | null;
                 };
             } & {
-                id: number;
                 name: string;
+                id: number;
+                movieId: number | null;
                 cinemaId: number;
                 movieTitle: string | null;
                 totalCapacity: number;
+                rows: number | null;
+                seatsPerRow: number | null;
+                screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+                startDate: Date | null;
+                endDate: Date | null;
             };
         } & {
             id: number;
@@ -57,32 +80,32 @@ export declare class MoviesService {
             price: number;
         })[];
     } & {
+        category: string | null;
         title: string;
         description: string | null;
         duration: number;
         posterUrl: string | null;
         trailerUrl: string | null;
-        category: string | null;
         ageRating: string | null;
         id: number;
     }>;
     update(id: number, updateMovieDto: any, file?: Express.Multer.File): Promise<{
+        category: string | null;
         title: string;
         description: string | null;
         duration: number;
         posterUrl: string | null;
         trailerUrl: string | null;
-        category: string | null;
         ageRating: string | null;
         id: number;
     }>;
     remove(id: number): Promise<{
+        category: string | null;
         title: string;
         description: string | null;
         duration: number;
         posterUrl: string | null;
         trailerUrl: string | null;
-        category: string | null;
         ageRating: string | null;
         id: number;
     }>;

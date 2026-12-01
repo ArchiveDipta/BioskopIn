@@ -1,7 +1,22 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateMovieDto } from './dto/create-movie.dto';
+import { CreateCategoryDto } from './dto/create-category.dto';
 import { StorageService } from 'src/modules/storage/storage.service';
+
+const DEFAULT_MOVIE_CATEGORIES = [
+  'Aksi',
+  'Horor',
+  'Fiksi',
+  'Drama',
+  'Komedi',
+  'Romansa',
+  'Thriller',
+  'Animasi',
+  'Petualangan',
+  'Sci-Fi',
+  'Dokumenter',
+];
 
 @Injectable()
 export class MoviesService {
@@ -10,9 +25,45 @@ export class MoviesService {
     private readonly storageService: StorageService,
   ) {}
 
+  private async ensureDefaultCategories() {
+    const count = await this.prisma.category.count();
+    if (count === 0) {
+      await this.prisma.category.createMany({
+        data: DEFAULT_MOVIE_CATEGORIES.map((name) => ({ name })),
+        skipDuplicates: true,
+      });
+    }
+  }
+
+  async getCategories() {
+    await this.ensureDefaultCategories();
+    return this.prisma.category.findMany({
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async createCategory(createCategoryDto: CreateCategoryDto) {
+    const name = createCategoryDto.name.trim();
+    const existing = await this.prisma.category.findUnique({ where: { name } });
+    if (existing) {
+      throw new ConflictException(`Kategori "${name}" sudah terdaftar`);
+    }
+    return this.prisma.category.create({
+      data: { name },
+    });
+  }
+
+  async removeCategory(id: number) {
+    const existing = await this.prisma.category.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Kategori tidak ditemukan');
+    }
+    return this.prisma.category.delete({ where: { id } });
+  }
+
   async create(createMovieDto: CreateMovieDto, file?: Express.Multer.File) {
     let posterUrl = createMovieDto.posterUrl;
-    
+
     if (file) {
       const filename = `poster-${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
       posterUrl = await this.storageService.uploadFile('movie-posters', filename, file.buffer, file.mimetype);
@@ -26,8 +77,16 @@ export class MoviesService {
     });
   }
 
-  async findAllActive() {
+  async findAllActive(category?: string) {
+    const categoryFilter = category?.trim();
     return this.prisma.movie.findMany({
+      where: categoryFilter
+        ? {
+            category: {
+              contains: categoryFilter,
+            },
+          }
+        : undefined,
       include: {
         showtimes: {
           where: {

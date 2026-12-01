@@ -18,6 +18,7 @@ const platform_express_1 = require("@nestjs/platform-express");
 const movies_service_1 = require("./movies.service");
 const create_movie_dto_1 = require("./dto/create-movie.dto");
 const update_movie_dto_1 = require("./dto/update-movie.dto");
+const create_category_dto_1 = require("./dto/create-category.dto");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const roles_guard_1 = require("../../common/guards/roles.guard");
@@ -30,8 +31,17 @@ let MoviesController = class MoviesController {
     create(createMovieDto, file) {
         return this.moviesService.create(createMovieDto, file);
     }
-    findAll() {
-        return this.moviesService.findAllActive();
+    getCategories() {
+        return this.moviesService.getCategories();
+    }
+    createCategory(createCategoryDto) {
+        return this.moviesService.createCategory(createCategoryDto);
+    }
+    removeCategory(id) {
+        return this.moviesService.removeCategory(id);
+    }
+    findAll(category) {
+        return this.moviesService.findAllActive(category);
     }
     findOne(id) {
         return this.moviesService.findOne(id);
@@ -59,10 +69,41 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], MoviesController.prototype, "create", null);
 __decorate([
-    (0, common_1.Get)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Melihat semua film aktif (Publik)' }),
+    (0, common_1.Get)('categories'),
+    (0, swagger_1.ApiOperation)({ summary: 'Melihat daftar kategori film yang tersedia (contoh: Aksi, Horor, Fiksi) (Publik)' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], MoviesController.prototype, "getCategories", null);
+__decorate([
+    (0, common_1.Post)('categories'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('ADMIN'),
+    (0, swagger_1.ApiOperation)({ summary: 'Menambahkan kategori film baru (Khusus Admin)' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_category_dto_1.CreateCategoryDto]),
+    __metadata("design:returntype", void 0)
+], MoviesController.prototype, "createCategory", null);
+__decorate([
+    (0, common_1.Delete)('categories/:id'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('ADMIN'),
+    (0, swagger_1.ApiOperation)({ summary: 'Menghapus kategori film (Khusus Admin)' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], MoviesController.prototype, "removeCategory", null);
+__decorate([
+    (0, common_1.Get)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Melihat semua film aktif dengan filter kategori opsional (Publik)' }),
+    (0, swagger_1.ApiQuery)({ name: 'category', required: false, description: 'Filter berdasarkan kategori film (contoh: Aksi, Horor, Fiksi)' }),
+    __param(0, (0, common_1.Query)('category')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], MoviesController.prototype, "findAll", null);
 __decorate([

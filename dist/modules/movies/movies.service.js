@@ -13,12 +13,57 @@ exports.MoviesService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../prisma/prisma.service");
 const storage_service_1 = require("../storage/storage.service");
+const DEFAULT_MOVIE_CATEGORIES = [
+    'Aksi',
+    'Horor',
+    'Fiksi',
+    'Drama',
+    'Komedi',
+    'Romansa',
+    'Thriller',
+    'Animasi',
+    'Petualangan',
+    'Sci-Fi',
+    'Dokumenter',
+];
 let MoviesService = class MoviesService {
     prisma;
     storageService;
     constructor(prisma, storageService) {
         this.prisma = prisma;
         this.storageService = storageService;
+    }
+    async ensureDefaultCategories() {
+        const count = await this.prisma.category.count();
+        if (count === 0) {
+            await this.prisma.category.createMany({
+                data: DEFAULT_MOVIE_CATEGORIES.map((name) => ({ name })),
+                skipDuplicates: true,
+            });
+        }
+    }
+    async getCategories() {
+        await this.ensureDefaultCategories();
+        return this.prisma.category.findMany({
+            orderBy: { name: 'asc' },
+        });
+    }
+    async createCategory(createCategoryDto) {
+        const name = createCategoryDto.name.trim();
+        const existing = await this.prisma.category.findUnique({ where: { name } });
+        if (existing) {
+            throw new common_1.ConflictException(`Kategori "${name}" sudah terdaftar`);
+        }
+        return this.prisma.category.create({
+            data: { name },
+        });
+    }
+    async removeCategory(id) {
+        const existing = await this.prisma.category.findUnique({ where: { id } });
+        if (!existing) {
+            throw new common_1.NotFoundException('Kategori tidak ditemukan');
+        }
+        return this.prisma.category.delete({ where: { id } });
     }
     async create(createMovieDto, file) {
         let posterUrl = createMovieDto.posterUrl;
@@ -33,8 +78,16 @@ let MoviesService = class MoviesService {
             },
         });
     }
-    async findAllActive() {
+    async findAllActive(category) {
+        const categoryFilter = category?.trim();
         return this.prisma.movie.findMany({
+            where: categoryFilter
+                ? {
+                    category: {
+                        contains: categoryFilter,
+                    },
+                }
+                : undefined,
             include: {
                 showtimes: {
                     where: {

@@ -5,15 +5,15 @@ export declare class ReviewsController {
     constructor(reviewsService: ReviewsService);
     create(movieId: number, createReviewDto: CreateReviewDto, req: any): Promise<{
         user: {
-            id: number;
             name: string | null;
+            id: number;
             image: string | null;
         };
     } & {
         id: number;
+        createdAt: Date;
         movieId: number;
         userId: number;
-        createdAt: Date;
         rating: number;
         comment: string | null;
     }>;
@@ -24,24 +24,24 @@ export declare class ReviewsController {
         averageRating: number;
         reviews: ({
             user: {
-                id: number;
                 name: string | null;
+                id: number;
                 image: string | null;
             };
         } & {
             id: number;
+            createdAt: Date;
             movieId: number;
             userId: number;
-            createdAt: Date;
             rating: number;
             comment: string | null;
         })[];
     }>;
     remove(id: number, req: any): Promise<{
         id: number;
+        createdAt: Date;
         movieId: number;
         userId: number;
-        createdAt: Date;
         rating: number;
         comment: string | null;
     }>;

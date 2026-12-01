@@ -73,16 +73,23 @@ model VerificationToken {
 // ==============================
 // BIOSKOP MODELS (PRD)
 // ==============================
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
 model Movie {
-  id Int @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   title       String
   description String?    @db.Text
   duration    Int        // in minutes
   posterUrl   String?
   trailerUrl  String?
-  category    String?    // e.g., Action, Drama, Slice of Life
+  category    String?    // e.g., Aksi, Horor, Fiksi
   ageRating   String?    // e.g., SU, R13+, R18+
   showtimes   Showtime[]
+  studios     Studio[]
   reviews     Review[]
 }
 
@@ -95,15 +102,22 @@ model Cinema {
 }
 
 model Studio {
-  id            Int     @id @default(autoincrement())
-  cinemaId Int
-  name          String
-  movieTitle    String?
-  totalCapacity Int
+  id             Int       @id @default(autoincrement())
+  cinemaId       Int
+  movieId        Int?
+  name           String
+  movieTitle     String?
+  totalCapacity  Int
+  rows           Int?
+  seatsPerRow    Int?
+  screeningTimes Json?
+  startDate      DateTime?
+  endDate        DateTime?
   
-  cinema        Cinema     @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
-  seats         Seat[]
-  showtimes     Showtime[]
+  cinema         Cinema     @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+  movie          Movie?     @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  seats          Seat[]
+  showtimes      Showtime[]
 }
 
 model Seat {

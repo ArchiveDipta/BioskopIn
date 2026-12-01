@@ -15,28 +15,34 @@ export declare class OrdersController {
             };
             showtime: {
                 movie: {
+                    category: string | null;
                     title: string;
                     description: string | null;
                     duration: number;
                     posterUrl: string | null;
                     trailerUrl: string | null;
-                    category: string | null;
                     ageRating: string | null;
                     id: number;
                 };
                 studio: {
                     cinema: {
-                        id: number;
                         name: string;
+                        id: number;
                         city: string;
                         address: string | null;
                     };
                 } & {
-                    id: number;
                     name: string;
+                    id: number;
+                    movieId: number | null;
                     cinemaId: number;
                     movieTitle: string | null;
                     totalCapacity: number;
+                    rows: number | null;
+                    seatsPerRow: number | null;
+                    screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+                    startDate: Date | null;
+                    endDate: Date | null;
                 };
             } & {
                 id: number;
@@ -54,12 +60,12 @@ export declare class OrdersController {
         })[];
         foodItems: ({
             foodItem: {
-                description: string | null;
                 category: string;
-                id: number;
+                description: string | null;
                 name: string;
-                price: number;
+                id: number;
                 createdAt: Date;
+                price: number;
                 imageUrl: string | null;
                 isAvailable: boolean;
             };
@@ -72,8 +78,8 @@ export declare class OrdersController {
         })[];
     } & {
         id: number;
-        userId: number;
         createdAt: Date;
+        userId: number;
         status: import(".prisma/client").$Enums.OrderStatus;
         bookingCode: string;
         totalPrice: number;
@@ -94,28 +100,34 @@ export declare class OrdersController {
             };
             showtime: {
                 movie: {
+                    category: string | null;
                     title: string;
                     description: string | null;
                     duration: number;
                     posterUrl: string | null;
                     trailerUrl: string | null;
-                    category: string | null;
                     ageRating: string | null;
                     id: number;
                 };
                 studio: {
                     cinema: {
-                        id: number;
                         name: string;
+                        id: number;
                         city: string;
                         address: string | null;
                     };
                 } & {
-                    id: number;
                     name: string;
+                    id: number;
+                    movieId: number | null;
                     cinemaId: number;
                     movieTitle: string | null;
                     totalCapacity: number;
+                    rows: number | null;
+                    seatsPerRow: number | null;
+                    screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+                    startDate: Date | null;
+                    endDate: Date | null;
                 };
             } & {
                 id: number;
@@ -133,12 +145,12 @@ export declare class OrdersController {
         })[];
         foodItems: ({
             foodItem: {
-                description: string | null;
                 category: string;
-                id: number;
+                description: string | null;
                 name: string;
-                price: number;
+                id: number;
                 createdAt: Date;
+                price: number;
                 imageUrl: string | null;
                 isAvailable: boolean;
             };
@@ -151,8 +163,8 @@ export declare class OrdersController {
         })[];
     } & {
         id: number;
-        userId: number;
         createdAt: Date;
+        userId: number;
         status: import(".prisma/client").$Enums.OrderStatus;
         bookingCode: string;
         totalPrice: number;
@@ -168,8 +180,8 @@ export declare class OrdersController {
         checkedInAt: Date | null;
         order: {
             user: {
-                id: number;
                 name: string | null;
+                id: number;
                 email: string | null;
             };
             tickets: ({
@@ -181,28 +193,34 @@ export declare class OrdersController {
                 };
                 showtime: {
                     movie: {
+                        category: string | null;
                         title: string;
                         description: string | null;
                         duration: number;
                         posterUrl: string | null;
                         trailerUrl: string | null;
-                        category: string | null;
                         ageRating: string | null;
                         id: number;
                     };
                     studio: {
                         cinema: {
-                            id: number;
                             name: string;
+                            id: number;
                             city: string;
                             address: string | null;
                         };
                     } & {
-                        id: number;
                         name: string;
+                        id: number;
+                        movieId: number | null;
                         cinemaId: number;
                         movieTitle: string | null;
                         totalCapacity: number;
+                        rows: number | null;
+                        seatsPerRow: number | null;
+                        screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+                        startDate: Date | null;
+                        endDate: Date | null;
                     };
                 } & {
                     id: number;
@@ -220,12 +238,12 @@ export declare class OrdersController {
             })[];
             foodItems: ({
                 foodItem: {
-                    description: string | null;
                     category: string;
-                    id: number;
+                    description: string | null;
                     name: string;
-                    price: number;
+                    id: number;
                     createdAt: Date;
+                    price: number;
                     imageUrl: string | null;
                     isAvailable: boolean;
                 };
@@ -238,8 +256,8 @@ export declare class OrdersController {
             })[];
         } & {
             id: number;
-            userId: number;
             createdAt: Date;
+            userId: number;
             status: import(".prisma/client").$Enums.OrderStatus;
             bookingCode: string;
             totalPrice: number;
@@ -261,28 +279,34 @@ export declare class OrdersController {
             };
             showtime: {
                 movie: {
+                    category: string | null;
                     title: string;
                     description: string | null;
                     duration: number;
                     posterUrl: string | null;
                     trailerUrl: string | null;
-                    category: string | null;
                     ageRating: string | null;
                     id: number;
                 };
                 studio: {
                     cinema: {
-                        id: number;
                         name: string;
+                        id: number;
                         city: string;
                         address: string | null;
                     };
                 } & {
-                    id: number;
                     name: string;
+                    id: number;
+                    movieId: number | null;
                     cinemaId: number;
                     movieTitle: string | null;
                     totalCapacity: number;
+                    rows: number | null;
+                    seatsPerRow: number | null;
+                    screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+                    startDate: Date | null;
+                    endDate: Date | null;
                 };
             } & {
                 id: number;
@@ -300,12 +324,12 @@ export declare class OrdersController {
         })[];
         foodItems: ({
             foodItem: {
-                description: string | null;
                 category: string;
-                id: number;
+                description: string | null;
                 name: string;
-                price: number;
+                id: number;
                 createdAt: Date;
+                price: number;
                 imageUrl: string | null;
                 isAvailable: boolean;
             };
@@ -318,8 +342,8 @@ export declare class OrdersController {
         })[];
     } & {
         id: number;
-        userId: number;
         createdAt: Date;
+        userId: number;
         status: import(".prisma/client").$Enums.OrderStatus;
         bookingCode: string;
         totalPrice: number;
@@ -332,8 +356,8 @@ export declare class OrdersController {
     })[]>;
     findAll(): Promise<({
         user: {
-            id: number;
             name: string | null;
+            id: number;
             email: string | null;
         };
         tickets: ({
@@ -345,28 +369,34 @@ export declare class OrdersController {
             };
             showtime: {
                 movie: {
+                    category: string | null;
                     title: string;
                     description: string | null;
                     duration: number;
                     posterUrl: string | null;
                     trailerUrl: string | null;
-                    category: string | null;
                     ageRating: string | null;
                     id: number;
                 };
                 studio: {
                     cinema: {
-                        id: number;
                         name: string;
+                        id: number;
                         city: string;
                         address: string | null;
                     };
                 } & {
-                    id: number;
                     name: string;
+                    id: number;
+                    movieId: number | null;
                     cinemaId: number;
                     movieTitle: string | null;
                     totalCapacity: number;
+                    rows: number | null;
+                    seatsPerRow: number | null;
+                    screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+                    startDate: Date | null;
+                    endDate: Date | null;
                 };
             } & {
                 id: number;
@@ -384,12 +414,12 @@ export declare class OrdersController {
         })[];
         foodItems: ({
             foodItem: {
-                description: string | null;
                 category: string;
-                id: number;
+                description: string | null;
                 name: string;
-                price: number;
+                id: number;
                 createdAt: Date;
+                price: number;
                 imageUrl: string | null;
                 isAvailable: boolean;
             };
@@ -402,8 +432,8 @@ export declare class OrdersController {
         })[];
     } & {
         id: number;
-        userId: number;
         createdAt: Date;
+        userId: number;
         status: import(".prisma/client").$Enums.OrderStatus;
         bookingCode: string;
         totalPrice: number;
@@ -416,8 +446,8 @@ export declare class OrdersController {
     })[]>;
     findOne(id: number, req: any): Promise<{
         user: {
-            id: number;
             name: string | null;
+            id: number;
             email: string | null;
         };
         tickets: ({
@@ -429,28 +459,34 @@ export declare class OrdersController {
             };
             showtime: {
                 movie: {
+                    category: string | null;
                     title: string;
                     description: string | null;
                     duration: number;
                     posterUrl: string | null;
                     trailerUrl: string | null;
-                    category: string | null;
                     ageRating: string | null;
                     id: number;
                 };
                 studio: {
                     cinema: {
-                        id: number;
                         name: string;
+                        id: number;
                         city: string;
                         address: string | null;
                     };
                 } & {
-                    id: number;
                     name: string;
+                    id: number;
+                    movieId: number | null;
                     cinemaId: number;
                     movieTitle: string | null;
                     totalCapacity: number;
+                    rows: number | null;
+                    seatsPerRow: number | null;
+                    screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+                    startDate: Date | null;
+                    endDate: Date | null;
                 };
             } & {
                 id: number;
@@ -468,12 +504,12 @@ export declare class OrdersController {
         })[];
         foodItems: ({
             foodItem: {
-                description: string | null;
                 category: string;
-                id: number;
+                description: string | null;
                 name: string;
-                price: number;
+                id: number;
                 createdAt: Date;
+                price: number;
                 imageUrl: string | null;
                 isAvailable: boolean;
             };
@@ -486,8 +522,8 @@ export declare class OrdersController {
         })[];
     } & {
         id: number;
-        userId: number;
         createdAt: Date;
+        userId: number;
         status: import(".prisma/client").$Enums.OrderStatus;
         bookingCode: string;
         totalPrice: number;
@@ -510,8 +546,8 @@ export declare class OrdersController {
     }>;
     updateStatus(id: number, updateDto: UpdateOrderStatusDto): Promise<{
         id: number;
-        userId: number;
         createdAt: Date;
+        userId: number;
         status: import(".prisma/client").$Enums.OrderStatus;
         bookingCode: string;
         totalPrice: number;
@@ -524,8 +560,8 @@ export declare class OrdersController {
     }>;
     remove(id: number): Promise<{
         id: number;
-        userId: number;
         createdAt: Date;
+        userId: number;
         status: import(".prisma/client").$Enums.OrderStatus;
         bookingCode: string;
         totalPrice: number;

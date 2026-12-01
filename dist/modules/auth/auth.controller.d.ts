@@ -9,8 +9,8 @@ export declare class AuthController {
         message: string;
         access_token: string;
         user: {
-            id: number;
             name: string | null;
+            id: number;
             email: string | null;
             emailVerified: Date | null;
             image: string | null;
@@ -22,8 +22,8 @@ export declare class AuthController {
         message: string;
         access_token: string;
         user: {
-            id: number;
             name: string | null;
+            id: number;
             email: string | null;
             emailVerified: Date | null;
             image: string | null;
@@ -34,8 +34,8 @@ export declare class AuthController {
     verifyAndroidToken(verifyGoogleDto: VerifyGoogleDto): Promise<{
         access_token: string;
         user: {
-            id: number;
             name: string | null;
+            id: number;
             email: string | null;
             emailVerified: Date | null;
             image: string | null;

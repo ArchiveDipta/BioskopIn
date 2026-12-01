@@ -4,18 +4,86 @@ import { UpdateStudioDto } from './dto/update-studio.dto';
 export declare class StudiosService {
     private readonly prisma;
     constructor(prisma: PrismaService);
-    create(createStudioDto: CreateStudioDto): Promise<{
-        movieTitles: string[];
-        id: number;
+    private parseDateOrThrow;
+    private validateDateRange;
+    private resolveMovieForStudio;
+    private buildSeatsData;
+    create(createStudioDto: CreateStudioDto): Promise<Omit<{
+        movie: {
+            category: string | null;
+            title: string;
+            duration: number;
+            posterUrl: string | null;
+            ageRating: string | null;
+            id: number;
+        } | null;
+        cinema: {
+            name: string;
+            id: number;
+            city: string;
+            address: string | null;
+        };
+        showtimes: ({
+            movie: {
+                category: string | null;
+                title: string;
+                duration: number;
+                posterUrl: string | null;
+                ageRating: string | null;
+                id: number;
+            };
+        } & {
+            id: number;
+            startTime: Date;
+            movieId: number;
+            studioId: number;
+            price: number;
+        })[];
+    } & {
         name: string;
+        id: number;
+        movieId: number | null;
         cinemaId: number;
         movieTitle: string | null;
         totalCapacity: number;
+        rows: number | null;
+        seatsPerRow: number | null;
+        screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+        startDate: Date | null;
+        endDate: Date | null;
+    }, "showtimes"> & {
+        rows: number | null;
+        seatsPerRow: number | null;
+        movie: import("./studio.utils").MovieSummary;
+        movieTitle: string | null;
+        movieTitles: string[];
+        screeningTimes: string[];
+        startDate: string | Date | null;
+        endDate: string | Date | null;
     }>;
     findAll(cinemaId?: number, movieTitle?: string): Promise<(Omit<{
+        movie: {
+            category: string | null;
+            title: string;
+            duration: number;
+            posterUrl: string | null;
+            ageRating: string | null;
+            id: number;
+        } | null;
+        cinema: {
+            name: string;
+            id: number;
+            city: string;
+            address: string | null;
+        };
         showtimes: ({
             movie: {
+                category: string | null;
                 title: string;
+                duration: number;
+                posterUrl: string | null;
+                ageRating: string | null;
+                id: number;
             };
         } & {
             id: number;
@@ -28,19 +96,50 @@ export declare class StudiosService {
             seats: number;
         };
     } & {
-        id: number;
         name: string;
+        id: number;
+        movieId: number | null;
         cinemaId: number;
         movieTitle: string | null;
         totalCapacity: number;
+        rows: number | null;
+        seatsPerRow: number | null;
+        screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+        startDate: Date | null;
+        endDate: Date | null;
     }, "showtimes"> & {
+        rows: number | null;
+        seatsPerRow: number | null;
+        movie: import("./studio.utils").MovieSummary;
         movieTitle: string | null;
         movieTitles: string[];
+        screeningTimes: string[];
+        startDate: string | Date | null;
+        endDate: string | Date | null;
     })[]>;
     findOne(id: number): Promise<Omit<{
+        movie: {
+            category: string | null;
+            title: string;
+            duration: number;
+            posterUrl: string | null;
+            ageRating: string | null;
+            id: number;
+        } | null;
+        cinema: {
+            name: string;
+            id: number;
+            city: string;
+            address: string | null;
+        };
         showtimes: ({
             movie: {
+                category: string | null;
                 title: string;
+                duration: number;
+                posterUrl: string | null;
+                ageRating: string | null;
+                id: number;
             };
         } & {
             id: number;
@@ -56,19 +155,50 @@ export declare class StudiosService {
             row: string;
         }[];
     } & {
-        id: number;
         name: string;
+        id: number;
+        movieId: number | null;
         cinemaId: number;
         movieTitle: string | null;
         totalCapacity: number;
+        rows: number | null;
+        seatsPerRow: number | null;
+        screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+        startDate: Date | null;
+        endDate: Date | null;
     }, "showtimes"> & {
+        rows: number | null;
+        seatsPerRow: number | null;
+        movie: import("./studio.utils").MovieSummary;
         movieTitle: string | null;
         movieTitles: string[];
+        screeningTimes: string[];
+        startDate: string | Date | null;
+        endDate: string | Date | null;
     }>;
     update(id: number, updateStudioDto: UpdateStudioDto): Promise<Omit<{
+        movie: {
+            category: string | null;
+            title: string;
+            duration: number;
+            posterUrl: string | null;
+            ageRating: string | null;
+            id: number;
+        } | null;
+        cinema: {
+            name: string;
+            id: number;
+            city: string;
+            address: string | null;
+        };
         showtimes: ({
             movie: {
+                category: string | null;
                 title: string;
+                duration: number;
+                posterUrl: string | null;
+                ageRating: string | null;
+                id: number;
             };
         } & {
             id: number;
@@ -78,20 +208,38 @@ export declare class StudiosService {
             price: number;
         })[];
     } & {
-        id: number;
         name: string;
+        id: number;
+        movieId: number | null;
         cinemaId: number;
         movieTitle: string | null;
         totalCapacity: number;
+        rows: number | null;
+        seatsPerRow: number | null;
+        screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+        startDate: Date | null;
+        endDate: Date | null;
     }, "showtimes"> & {
+        rows: number | null;
+        seatsPerRow: number | null;
+        movie: import("./studio.utils").MovieSummary;
         movieTitle: string | null;
         movieTitles: string[];
+        screeningTimes: string[];
+        startDate: string | Date | null;
+        endDate: string | Date | null;
     }>;
     remove(id: number): Promise<{
-        id: number;
         name: string;
+        id: number;
+        movieId: number | null;
         cinemaId: number;
         movieTitle: string | null;
         totalCapacity: number;
+        rows: number | null;
+        seatsPerRow: number | null;
+        screeningTimes: import("@prisma/client/runtime/library").JsonValue | null;
+        startDate: Date | null;
+        endDate: Date | null;
     }>;
 }
