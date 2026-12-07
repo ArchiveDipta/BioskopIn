@@ -326,14 +326,17 @@ async function run() {
   const checkinRes = await request('POST', '/orders/verify-ticket', { bookingCode }, adminToken);
   console.log('   Status:', checkinRes.status, '| Pesan:', checkinRes.body.message);
 
-  // 8. Testing Review Film oleh Pembeli Tiket
-  console.log('\n8. Testing Review Film oleh Pembeli Tiket...');
+  // 8. Testing Review Film oleh Pembeli Tiket (Rating Double/Desimal)
+  console.log('\n8. Testing Review Film oleh Pembeli Tiket (Rating Double)...');
   const reviewRes = await request(
     'POST',
     `/movies/${movie.body.id}/reviews`,
-    { rating: 5, comment: 'Keren banget!' },
+    { rating: 4.5, comment: 'Keren banget!' },
     user1Token,
   );
+  if (reviewRes.status !== 201 || reviewRes.body.rating !== 4.5) {
+    throw new Error('Rating desimal gagal disimpan: ' + JSON.stringify(reviewRes.body));
+  }
   console.log('   Status:', reviewRes.status, '| Rating:', reviewRes.body.rating);
 
   console.log('\n========================================================================');
