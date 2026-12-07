@@ -18,7 +18,7 @@ async function bootstrap() {
     const config = new swagger_1.DocumentBuilder()
         .setTitle('BioskopIn API')
         .setDescription('Dokumentasi API untuk Sistem Tiket Bioskop')
-        .setVersion('1.1')
+        .setVersion('1.2')
         .addBearerAuth()
         .build();
     const document = (0, nestjs_zod_1.cleanupOpenApiDoc)(swagger_1.SwaggerModule.createDocument(app, config));

@@ -5,6 +5,20 @@ import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import * as QRCode from 'qrcode';
 import axios from 'axios';
 
+const ORDER_TICKETS_INCLUDE = {
+  tickets: {
+    include: {
+      seat: true,
+      showtime: {
+        include: {
+          movie: true,
+          studio: { include: { cinema: true } },
+        },
+      },
+    },
+  },
+};
+
 @Injectable()
 export class OrdersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -46,7 +60,6 @@ export class OrdersService {
       }
     }
 
-    // Fallback Simulator Mode jika MIDTRANS_SERVER_KEY belum diisi
     return {
       snapToken: `mock_snap_${order.bookingCode}`,
       paymentUrl: `https://bioskopin-production.up.railway.app/orders/${order.id}/pay`,
@@ -54,7 +67,7 @@ export class OrdersService {
   }
 
   async checkout(userId: number, checkoutDto: CheckoutDto) {
-    const { showtimeId, seatIds, foodItems } = checkoutDto;
+    const { showtimeId, seatIds } = checkoutDto;
 
     try {
       const order = await this.prisma.$transaction(async (tx) => {
@@ -91,33 +104,7 @@ export class OrdersService {
           throw new ConflictException('Mohon maaf, satu atau lebih kursi yang Anda pilih telah dipesan orang lain.');
         }
 
-        // Hitung total harga kursi
-        let totalPrice = showtime.price * seatIds.length;
-
-        // Validasi & hitung makanan/minuman (F&B) jika ada
-        const foodOrderData: { foodItemId: number; quantity: number; price: number }[] = [];
-        if (foodItems && foodItems.length > 0) {
-          const foodItemIds = foodItems.map((f) => f.foodItemId);
-          const foundFoods = await tx.foodItem.findMany({
-            where: { id: { in: foodItemIds }, isAvailable: true },
-          });
-
-          if (foundFoods.length !== foodItems.length) {
-            throw new BadRequestException('Satu atau lebih menu makanan/minuman tidak tersedia');
-          }
-
-          const foodMap = new Map(foundFoods.map((f) => [f.id, f.price]));
-          for (const item of foodItems) {
-            const price = foodMap.get(item.foodItemId)!;
-            totalPrice += price * item.quantity;
-            foodOrderData.push({
-              foodItemId: item.foodItemId,
-              quantity: item.quantity,
-              price,
-            });
-          }
-        }
-
+        const totalPrice = showtime.price * seatIds.length;
         const bookingCode = this.generateBookingCode();
 
         const newOrder = await tx.order.create({
@@ -150,15 +137,6 @@ export class OrdersService {
           data: orderTicketsData,
         });
 
-        if (foodOrderData.length > 0) {
-          await tx.orderFoodItem.createMany({
-            data: foodOrderData.map((f) => ({
-              orderId: updatedOrder.id,
-              ...f,
-            })),
-          });
-        }
-
         // Hapus kunci kursi sementara (SeatHold) milik user untuk kursi ini
         await tx.seatHold.deleteMany({
           where: {
@@ -171,27 +149,9 @@ export class OrdersService {
         return updatedOrder;
       });
 
-      // Kembalikan data lengkap pesanan beserta tiket, film, studio, kursi, F&B, dan URL pembayaran
       return this.prisma.order.findUnique({
         where: { id: order.id },
-        include: {
-          tickets: {
-            include: {
-              seat: true,
-              showtime: {
-                include: {
-                  movie: true,
-                  studio: { include: { cinema: true } },
-                },
-              },
-            },
-          },
-          foodItems: {
-            include: {
-              foodItem: true,
-            },
-          },
-        },
+        include: ORDER_TICKETS_INCLUDE,
       });
     } catch (error: any) {
       if (error.code === 'P2002') {
@@ -218,24 +178,7 @@ export class OrdersService {
         paidAt: new Date(),
         paymentType: 'MOCK_SIMULATION',
       },
-      include: {
-        tickets: {
-          include: {
-            seat: true,
-            showtime: {
-              include: {
-                movie: true,
-                studio: { include: { cinema: true } },
-              },
-            },
-          },
-        },
-        foodItems: {
-          include: {
-            foodItem: true,
-          },
-        },
-      },
+      include: ORDER_TICKETS_INCLUDE,
     });
   }
 
@@ -243,7 +186,6 @@ export class OrdersService {
     const { order_id, transaction_status, payment_type } = body;
     if (!order_id) throw new BadRequestException('Payload notifikasi tidak valid');
 
-    // Format order_id: ORDER-{id}-{bookingCode}
     const parts = order_id.split('-');
     const id = parseInt(parts[1], 10);
     if (!id) return { message: 'Order ID tidak valid' };
@@ -280,19 +222,7 @@ export class OrdersService {
   async generateQrCode(orderId: number, user: any) {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
-      include: {
-        tickets: {
-          include: {
-            seat: true,
-            showtime: {
-              include: {
-                movie: true,
-                studio: { include: { cinema: true } },
-              },
-            },
-          },
-        },
-      },
+      include: ORDER_TICKETS_INCLUDE,
     });
 
     if (!order) {
@@ -329,22 +259,7 @@ export class OrdersService {
       where: { bookingCode },
       include: {
         user: { select: { id: true, name: true, email: true } },
-        tickets: {
-          include: {
-            seat: true,
-            showtime: {
-              include: {
-                movie: true,
-                studio: { include: { cinema: true } },
-              },
-            },
-          },
-        },
-        foodItems: {
-          include: {
-            foodItem: true,
-          },
-        },
+        ...ORDER_TICKETS_INCLUDE,
       },
     });
 
@@ -368,22 +283,7 @@ export class OrdersService {
       },
       include: {
         user: { select: { id: true, name: true, email: true } },
-        tickets: {
-          include: {
-            seat: true,
-            showtime: {
-              include: {
-                movie: true,
-                studio: { include: { cinema: true } },
-              },
-            },
-          },
-        },
-        foodItems: {
-          include: {
-            foodItem: true,
-          },
-        },
+        ...ORDER_TICKETS_INCLUDE,
       },
     });
 
@@ -398,22 +298,7 @@ export class OrdersService {
     return this.prisma.order.findMany({
       include: {
         user: { select: { id: true, name: true, email: true } },
-        tickets: { 
-          include: { 
-            seat: true,
-            showtime: { 
-              include: { 
-                movie: true,
-                studio: { include: { cinema: true } }
-              } 
-            } 
-          } 
-        },
-        foodItems: {
-          include: {
-            foodItem: true,
-          },
-        },
+        ...ORDER_TICKETS_INCLUDE,
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -422,24 +307,7 @@ export class OrdersService {
   async findMyOrders(userId: number) {
     return this.prisma.order.findMany({
       where: { userId },
-      include: {
-        tickets: { 
-          include: { 
-            seat: true,
-            showtime: { 
-              include: { 
-                movie: true,
-                studio: { include: { cinema: true } }
-              } 
-            } 
-          } 
-        },
-        foodItems: {
-          include: {
-            foodItem: true,
-          },
-        },
-      },
+      include: ORDER_TICKETS_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -449,34 +317,18 @@ export class OrdersService {
       where: { id },
       include: {
         user: { select: { id: true, name: true, email: true } },
-        tickets: {
-          include: {
-            seat: true,
-            showtime: { 
-              include: { 
-                movie: true, 
-                studio: { include: { cinema: true } } 
-              },
-            },
-          },
-        },
-        foodItems: {
-          include: {
-            foodItem: true,
-          },
-        },
+        ...ORDER_TICKETS_INCLUDE,
       },
     });
 
     if (!order) {
       throw new NotFoundException('Pesanan tidak ditemukan');
     }
-    
-    // Authorization Check
+
     if (user.role !== 'ADMIN' && order.userId !== user.id) {
       throw new ForbiddenException('Anda tidak berhak melihat pesanan ini');
     }
-    
+
     return order;
   }
 
@@ -494,10 +346,8 @@ export class OrdersService {
     const order = await this.prisma.order.findUnique({ where: { id } });
     if (!order) throw new NotFoundException('Pesanan tidak ditemukan');
 
-    // Hapus tiket dan F&B yang berelasi terlebih dahulu, baru pesanan utamanya
     return this.prisma.$transaction(async (tx) => {
       await tx.orderTicket.deleteMany({ where: { orderId: id } });
-      await tx.orderFoodItem.deleteMany({ where: { orderId: id } });
       return tx.order.delete({ where: { id } });
     });
   }

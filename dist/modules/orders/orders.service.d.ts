@@ -59,24 +59,6 @@ export declare class OrdersService {
             showtimeId: number;
             seatId: number;
         })[];
-        foodItems: ({
-            foodItem: {
-                category: string;
-                description: string | null;
-                name: string;
-                id: number;
-                createdAt: Date;
-                price: number;
-                imageUrl: string | null;
-                isAvailable: boolean;
-            };
-        } & {
-            id: number;
-            price: number;
-            orderId: number;
-            foodItemId: number;
-            quantity: number;
-        })[];
     } & {
         id: number;
         createdAt: Date;
@@ -143,24 +125,6 @@ export declare class OrdersService {
             orderId: number;
             showtimeId: number;
             seatId: number;
-        })[];
-        foodItems: ({
-            foodItem: {
-                category: string;
-                description: string | null;
-                name: string;
-                id: number;
-                createdAt: Date;
-                price: number;
-                imageUrl: string | null;
-                isAvailable: boolean;
-            };
-        } & {
-            id: number;
-            price: number;
-            orderId: number;
-            foodItemId: number;
-            quantity: number;
         })[];
     } & {
         id: number;
@@ -254,24 +218,6 @@ export declare class OrdersService {
                 showtimeId: number;
                 seatId: number;
             })[];
-            foodItems: ({
-                foodItem: {
-                    category: string;
-                    description: string | null;
-                    name: string;
-                    id: number;
-                    createdAt: Date;
-                    price: number;
-                    imageUrl: string | null;
-                    isAvailable: boolean;
-                };
-            } & {
-                id: number;
-                price: number;
-                orderId: number;
-                foodItemId: number;
-                quantity: number;
-            })[];
         } & {
             id: number;
             createdAt: Date;
@@ -345,24 +291,6 @@ export declare class OrdersService {
             showtimeId: number;
             seatId: number;
         })[];
-        foodItems: ({
-            foodItem: {
-                category: string;
-                description: string | null;
-                name: string;
-                id: number;
-                createdAt: Date;
-                price: number;
-                imageUrl: string | null;
-                isAvailable: boolean;
-            };
-        } & {
-            id: number;
-            price: number;
-            orderId: number;
-            foodItemId: number;
-            quantity: number;
-        })[];
     } & {
         id: number;
         createdAt: Date;
@@ -429,24 +357,6 @@ export declare class OrdersService {
             orderId: number;
             showtimeId: number;
             seatId: number;
-        })[];
-        foodItems: ({
-            foodItem: {
-                category: string;
-                description: string | null;
-                name: string;
-                id: number;
-                createdAt: Date;
-                price: number;
-                imageUrl: string | null;
-                isAvailable: boolean;
-            };
-        } & {
-            id: number;
-            price: number;
-            orderId: number;
-            foodItemId: number;
-            quantity: number;
         })[];
     } & {
         id: number;
@@ -519,24 +429,6 @@ export declare class OrdersService {
             orderId: number;
             showtimeId: number;
             seatId: number;
-        })[];
-        foodItems: ({
-            foodItem: {
-                category: string;
-                description: string | null;
-                name: string;
-                id: number;
-                createdAt: Date;
-                price: number;
-                imageUrl: string | null;
-                isAvailable: boolean;
-            };
-        } & {
-            id: number;
-            price: number;
-            orderId: number;
-            foodItemId: number;
-            quantity: number;
         })[];
     } & {
         id: number;

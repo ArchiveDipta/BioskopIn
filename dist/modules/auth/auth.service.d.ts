@@ -18,7 +18,6 @@ export declare class AuthService {
             email: string | null;
             emailVerified: Date | null;
             image: string | null;
-            password: string | null;
             role: import(".prisma/client").$Enums.Role;
         };
     }>;
@@ -31,7 +30,6 @@ export declare class AuthService {
             email: string | null;
             emailVerified: Date | null;
             image: string | null;
-            password: string | null;
             role: import(".prisma/client").$Enums.Role;
         };
     }>;
@@ -43,7 +41,6 @@ export declare class AuthService {
             email: string | null;
             emailVerified: Date | null;
             image: string | null;
-            password: string | null;
             role: import(".prisma/client").$Enums.Role;
         };
     }>;
@@ -55,7 +52,6 @@ export declare class AuthService {
             email: string | null;
             emailVerified: Date | null;
             image: string | null;
-            password: string | null;
             role: import(".prisma/client").$Enums.Role;
         };
     }>;

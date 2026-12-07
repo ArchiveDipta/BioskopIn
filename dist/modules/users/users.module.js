@@ -6,20 +6,20 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.FoodsModule = void 0;
+exports.UsersModule = void 0;
 const common_1 = require("@nestjs/common");
-const foods_service_1 = require("./foods.service");
-const foods_controller_1 = require("./foods.controller");
+const users_controller_1 = require("./users.controller");
+const users_service_1 = require("./users.service");
 const prisma_module_1 = require("../../prisma/prisma.module");
-let FoodsModule = class FoodsModule {
+let UsersModule = class UsersModule {
 };
-exports.FoodsModule = FoodsModule;
-exports.FoodsModule = FoodsModule = __decorate([
+exports.UsersModule = UsersModule;
+exports.UsersModule = UsersModule = __decorate([
     (0, common_1.Module)({
         imports: [prisma_module_1.PrismaModule],
-        controllers: [foods_controller_1.FoodsController],
-        providers: [foods_service_1.FoodsService],
-        exports: [foods_service_1.FoodsService],
+        controllers: [users_controller_1.UsersController],
+        providers: [users_service_1.UsersService],
+        exports: [users_service_1.UsersService],
     })
-], FoodsModule);
-//# sourceMappingURL=foods.module.js.map
+], UsersModule);
+//# sourceMappingURL=users.module.js.map

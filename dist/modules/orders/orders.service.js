@@ -50,6 +50,19 @@ const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../prisma/prisma.service");
 const QRCode = __importStar(require("qrcode"));
 const axios_1 = __importDefault(require("axios"));
+const ORDER_TICKETS_INCLUDE = {
+    tickets: {
+        include: {
+            seat: true,
+            showtime: {
+                include: {
+                    movie: true,
+                    studio: { include: { cinema: true } },
+                },
+            },
+        },
+    },
+};
 let OrdersService = class OrdersService {
     prisma;
     constructor(prisma) {
@@ -93,7 +106,7 @@ let OrdersService = class OrdersService {
         };
     }
     async checkout(userId, checkoutDto) {
-        const { showtimeId, seatIds, foodItems } = checkoutDto;
+        const { showtimeId, seatIds } = checkoutDto;
         try {
             const order = await this.prisma.$transaction(async (tx) => {
                 const user = await tx.user.findUnique({ where: { id: userId } });
@@ -121,27 +134,7 @@ let OrdersService = class OrdersService {
                 if (alreadyBooked.length > 0) {
                     throw new common_1.ConflictException('Mohon maaf, satu atau lebih kursi yang Anda pilih telah dipesan orang lain.');
                 }
-                let totalPrice = showtime.price * seatIds.length;
-                const foodOrderData = [];
-                if (foodItems && foodItems.length > 0) {
-                    const foodItemIds = foodItems.map((f) => f.foodItemId);
-                    const foundFoods = await tx.foodItem.findMany({
-                        where: { id: { in: foodItemIds }, isAvailable: true },
-                    });
-                    if (foundFoods.length !== foodItems.length) {
-                        throw new common_1.BadRequestException('Satu atau lebih menu makanan/minuman tidak tersedia');
-                    }
-                    const foodMap = new Map(foundFoods.map((f) => [f.id, f.price]));
-                    for (const item of foodItems) {
-                        const price = foodMap.get(item.foodItemId);
-                        totalPrice += price * item.quantity;
-                        foodOrderData.push({
-                            foodItemId: item.foodItemId,
-                            quantity: item.quantity,
-                            price,
-                        });
-                    }
-                }
+                const totalPrice = showtime.price * seatIds.length;
                 const bookingCode = this.generateBookingCode();
                 const newOrder = await tx.order.create({
                     data: {
@@ -168,14 +161,6 @@ let OrdersService = class OrdersService {
                 await tx.orderTicket.createMany({
                     data: orderTicketsData,
                 });
-                if (foodOrderData.length > 0) {
-                    await tx.orderFoodItem.createMany({
-                        data: foodOrderData.map((f) => ({
-                            orderId: updatedOrder.id,
-                            ...f,
-                        })),
-                    });
-                }
                 await tx.seatHold.deleteMany({
                     where: {
                         showtimeId,
@@ -187,24 +172,7 @@ let OrdersService = class OrdersService {
             });
             return this.prisma.order.findUnique({
                 where: { id: order.id },
-                include: {
-                    tickets: {
-                        include: {
-                            seat: true,
-                            showtime: {
-                                include: {
-                                    movie: true,
-                                    studio: { include: { cinema: true } },
-                                },
-                            },
-                        },
-                    },
-                    foodItems: {
-                        include: {
-                            foodItem: true,
-                        },
-                    },
-                },
+                include: ORDER_TICKETS_INCLUDE,
             });
         }
         catch (error) {
@@ -231,24 +199,7 @@ let OrdersService = class OrdersService {
                 paidAt: new Date(),
                 paymentType: 'MOCK_SIMULATION',
             },
-            include: {
-                tickets: {
-                    include: {
-                        seat: true,
-                        showtime: {
-                            include: {
-                                movie: true,
-                                studio: { include: { cinema: true } },
-                            },
-                        },
-                    },
-                },
-                foodItems: {
-                    include: {
-                        foodItem: true,
-                    },
-                },
-            },
+            include: ORDER_TICKETS_INCLUDE,
         });
     }
     async handleMidtransWebhook(body) {
@@ -288,19 +239,7 @@ let OrdersService = class OrdersService {
     async generateQrCode(orderId, user) {
         const order = await this.prisma.order.findUnique({
             where: { id: orderId },
-            include: {
-                tickets: {
-                    include: {
-                        seat: true,
-                        showtime: {
-                            include: {
-                                movie: true,
-                                studio: { include: { cinema: true } },
-                            },
-                        },
-                    },
-                },
-            },
+            include: ORDER_TICKETS_INCLUDE,
         });
         if (!order) {
             throw new common_1.NotFoundException('Pesanan tidak ditemukan');
@@ -332,22 +271,7 @@ let OrdersService = class OrdersService {
             where: { bookingCode },
             include: {
                 user: { select: { id: true, name: true, email: true } },
-                tickets: {
-                    include: {
-                        seat: true,
-                        showtime: {
-                            include: {
-                                movie: true,
-                                studio: { include: { cinema: true } },
-                            },
-                        },
-                    },
-                },
-                foodItems: {
-                    include: {
-                        foodItem: true,
-                    },
-                },
+                ...ORDER_TICKETS_INCLUDE,
             },
         });
         if (!order) {
@@ -367,22 +291,7 @@ let OrdersService = class OrdersService {
             },
             include: {
                 user: { select: { id: true, name: true, email: true } },
-                tickets: {
-                    include: {
-                        seat: true,
-                        showtime: {
-                            include: {
-                                movie: true,
-                                studio: { include: { cinema: true } },
-                            },
-                        },
-                    },
-                },
-                foodItems: {
-                    include: {
-                        foodItem: true,
-                    },
-                },
+                ...ORDER_TICKETS_INCLUDE,
             },
         });
         return {
@@ -395,22 +304,7 @@ let OrdersService = class OrdersService {
         return this.prisma.order.findMany({
             include: {
                 user: { select: { id: true, name: true, email: true } },
-                tickets: {
-                    include: {
-                        seat: true,
-                        showtime: {
-                            include: {
-                                movie: true,
-                                studio: { include: { cinema: true } }
-                            }
-                        }
-                    }
-                },
-                foodItems: {
-                    include: {
-                        foodItem: true,
-                    },
-                },
+                ...ORDER_TICKETS_INCLUDE,
             },
             orderBy: { createdAt: 'desc' },
         });
@@ -418,24 +312,7 @@ let OrdersService = class OrdersService {
     async findMyOrders(userId) {
         return this.prisma.order.findMany({
             where: { userId },
-            include: {
-                tickets: {
-                    include: {
-                        seat: true,
-                        showtime: {
-                            include: {
-                                movie: true,
-                                studio: { include: { cinema: true } }
-                            }
-                        }
-                    }
-                },
-                foodItems: {
-                    include: {
-                        foodItem: true,
-                    },
-                },
-            },
+            include: ORDER_TICKETS_INCLUDE,
             orderBy: { createdAt: 'desc' },
         });
     }
@@ -444,22 +321,7 @@ let OrdersService = class OrdersService {
             where: { id },
             include: {
                 user: { select: { id: true, name: true, email: true } },
-                tickets: {
-                    include: {
-                        seat: true,
-                        showtime: {
-                            include: {
-                                movie: true,
-                                studio: { include: { cinema: true } }
-                            },
-                        },
-                    },
-                },
-                foodItems: {
-                    include: {
-                        foodItem: true,
-                    },
-                },
+                ...ORDER_TICKETS_INCLUDE,
             },
         });
         if (!order) {
@@ -485,7 +347,6 @@ let OrdersService = class OrdersService {
             throw new common_1.NotFoundException('Pesanan tidak ditemukan');
         return this.prisma.$transaction(async (tx) => {
             await tx.orderTicket.deleteMany({ where: { orderId: id } });
-            await tx.orderFoodItem.deleteMany({ where: { orderId: id } });
             return tx.order.delete({ where: { id } });
         });
     }

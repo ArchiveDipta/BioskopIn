@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.STUDIO_SHOWTIMES_INCLUDE = void 0;
 exports.formatStudioWithMovieTitle = formatStudioWithMovieTitle;
+const movie_utils_1 = require("../movies/movie.utils");
 const MOVIE_SUMMARY_SELECT = {
     id: true,
     title: true,
@@ -44,7 +45,13 @@ function formatStudioWithMovieTitle(studio) {
     const allShowtimeMovies = showtimesList.filter((s) => s.movie).map((s) => s.movie);
     const allShowtimeTitles = allShowtimeMovies.map((m) => m.title);
     const orderedShowtimeTitles = upcomingTitles.length > 0 ? upcomingTitles : allShowtimeTitles;
-    const resolvedMovie = studio.movie ?? upcomingShowtimes[0]?.movie ?? allShowtimeMovies[0] ?? null;
+    const rawMovie = studio.movie ?? upcomingShowtimes[0]?.movie ?? allShowtimeMovies[0] ?? null;
+    const resolvedMovie = rawMovie
+        ? {
+            ...rawMovie,
+            trailerEmbedUrl: (0, movie_utils_1.getYoutubeEmbedUrl)(rawMovie.trailerUrl),
+        }
+        : null;
     const resolvedMovieTitle = studio.movieTitle || orderedShowtimeTitles[0] || resolvedMovie?.title || null;
     const movieTitles = Array.from(new Set([
         ...(studio.movieTitle ? [studio.movieTitle] : []),

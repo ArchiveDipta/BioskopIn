@@ -19,8 +19,8 @@ const storage_module_1 = require("./modules/storage/storage.module");
 const auth_module_1 = require("./modules/auth/auth.module");
 const studios_module_1 = require("./modules/studios/studios.module");
 const cinemas_module_1 = require("./modules/cinemas/cinemas.module");
-const foods_module_1 = require("./modules/foods/foods.module");
 const reviews_module_1 = require("./modules/reviews/reviews.module");
+const users_module_1 = require("./modules/users/users.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -34,9 +34,9 @@ exports.AppModule = AppModule = __decorate([
             analytics_module_1.AnalyticsModule,
             storage_module_1.StorageModule,
             auth_module_1.AuthModule,
+            users_module_1.UsersModule,
             studios_module_1.StudiosModule,
             cinemas_module_1.CinemasModule,
-            foods_module_1.FoodsModule,
             reviews_module_1.ReviewsModule,
         ],
         controllers: [app_controller_1.AppController],

@@ -16,7 +16,7 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Membuat pesanan tiket baru & F&B (Checkout)' })
+  @ApiOperation({ summary: 'Membuat pesanan tiket baru (Checkout)' })
   checkout(@Body() checkoutDto: CheckoutDto, @Req() req: any) {
     return this.ordersService.checkout(req.user.id, checkoutDto);
   }

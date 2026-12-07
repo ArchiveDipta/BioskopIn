@@ -77,10 +77,11 @@ let AuthService = class AuthService {
             },
         });
         const payload = { email: user.email, sub: user.id, role: user.role };
+        const { password: _, ...safeUser } = user;
         return {
             message: 'Registrasi Berhasil',
             access_token: this.jwtService.sign(payload),
-            user,
+            user: safeUser,
         };
     }
     async login(loginDto) {
@@ -98,10 +99,11 @@ let AuthService = class AuthService {
             throw new common_1.UnauthorizedException('Email atau password salah');
         }
         const payload = { email: user.email, sub: user.id, role: user.role };
+        const { password: _, ...safeUser } = user;
         return {
             message: 'Login Berhasil',
             access_token: this.jwtService.sign(payload),
-            user,
+            user: safeUser,
         };
     }
     async validateOAuthLogin(profile) {
@@ -131,9 +133,10 @@ let AuthService = class AuthService {
             });
         }
         const payload = { email: user.email, sub: user.id, role: user.role };
+        const { password: _, ...safeUser } = user;
         return {
             access_token: this.jwtService.sign(payload),
-            user,
+            user: safeUser,
         };
     }
     async verifyAndroidToken(idToken) {

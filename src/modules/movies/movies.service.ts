@@ -3,6 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { StorageService } from 'src/modules/storage/storage.service';
+import { formatMovieWithTrailer } from './movie.utils';
 
 const DEFAULT_MOVIE_CATEGORIES = [
   'Aksi',
@@ -61,25 +62,49 @@ export class MoviesService {
     return this.prisma.category.delete({ where: { id } });
   }
 
-  async create(createMovieDto: CreateMovieDto, file?: Express.Multer.File) {
-    let posterUrl = createMovieDto.posterUrl;
+  private normalizeOptionalText(value?: string | null): string | null | undefined {
+    if (value === undefined) return undefined;
+    const trimmed = value?.trim();
+    return trimmed ? trimmed : null;
+  }
+
+  async create(
+    createMovieDto: CreateMovieDto,
+    file?: Express.Multer.File,
+    baseUrl?: string,
+  ) {
+    let posterUrl = this.normalizeOptionalText(createMovieDto.posterUrl) ?? null;
 
     if (file) {
+      this.storageService.validateImageFile(file);
       const filename = `poster-${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-      posterUrl = await this.storageService.uploadFile('movie-posters', filename, file.buffer, file.mimetype);
+      posterUrl = await this.storageService.uploadFile(
+        'movie-posters',
+        filename,
+        file.buffer,
+        file.mimetype,
+        baseUrl,
+      );
     }
 
-    return this.prisma.movie.create({
+    const movie = await this.prisma.movie.create({
       data: {
-        ...createMovieDto,
+        title: createMovieDto.title.trim(),
+        description: this.normalizeOptionalText(createMovieDto.description) ?? null,
+        duration: createMovieDto.duration,
         posterUrl,
+        trailerUrl: this.normalizeOptionalText(createMovieDto.trailerUrl) ?? null,
+        category: this.normalizeOptionalText(createMovieDto.category) ?? null,
+        ageRating: this.normalizeOptionalText(createMovieDto.ageRating) ?? null,
       },
     });
+
+    return formatMovieWithTrailer(movie);
   }
 
   async findAllActive(category?: string) {
     const categoryFilter = category?.trim();
-    return this.prisma.movie.findMany({
+    const movies = await this.prisma.movie.findMany({
       where: categoryFilter
         ? {
             category: {
@@ -100,6 +125,8 @@ export class MoviesService {
         },
       },
     });
+
+    return movies.map(formatMovieWithTrailer);
   }
 
   async findOne(id: number) {
@@ -123,29 +150,88 @@ export class MoviesService {
       throw new NotFoundException('Film tidak ditemukan');
     }
 
-    return movie;
+    return formatMovieWithTrailer(movie);
   }
 
-  async update(id: number, updateMovieDto: any, file?: Express.Multer.File) {
-    let posterUrl = updateMovieDto.posterUrl;
+  async update(
+    id: number,
+    updateMovieDto: any,
+    file?: Express.Multer.File,
+    baseUrl?: string,
+  ) {
+    const existing = await this.prisma.movie.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Film tidak ditemukan');
+    }
+
+    const data: any = {};
+    if (updateMovieDto.title !== undefined) data.title = updateMovieDto.title.trim();
+    if (updateMovieDto.duration !== undefined) data.duration = updateMovieDto.duration;
+    if (updateMovieDto.description !== undefined) {
+      data.description = this.normalizeOptionalText(updateMovieDto.description);
+    }
+    if (updateMovieDto.posterUrl !== undefined) {
+      data.posterUrl = this.normalizeOptionalText(updateMovieDto.posterUrl);
+    }
+    if (updateMovieDto.trailerUrl !== undefined) {
+      data.trailerUrl = this.normalizeOptionalText(updateMovieDto.trailerUrl);
+    }
+    if (updateMovieDto.category !== undefined) {
+      data.category = this.normalizeOptionalText(updateMovieDto.category);
+    }
+    if (updateMovieDto.ageRating !== undefined) {
+      data.ageRating = this.normalizeOptionalText(updateMovieDto.ageRating);
+    }
 
     if (file) {
+      this.storageService.validateImageFile(file);
       const filename = `poster-${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-      posterUrl = await this.storageService.uploadFile('movie-posters', filename, file.buffer, file.mimetype);
+      data.posterUrl = await this.storageService.uploadFile(
+        'movie-posters',
+        filename,
+        file.buffer,
+        file.mimetype,
+        baseUrl,
+      );
     }
 
-    const data = { ...updateMovieDto };
-    if (posterUrl) {
-      data.posterUrl = posterUrl;
-    }
-
-    return this.prisma.movie.update({
+    const updated = await this.prisma.movie.update({
       where: { id },
       data,
     });
+
+    return formatMovieWithTrailer(updated);
+  }
+
+  async uploadPoster(id: number, file: Express.Multer.File, baseUrl?: string) {
+    const existing = await this.prisma.movie.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Film tidak ditemukan');
+    }
+
+    this.storageService.validateImageFile(file);
+    const filename = `poster-${id}-${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+    const posterUrl = await this.storageService.uploadFile(
+      'movie-posters',
+      filename,
+      file.buffer,
+      file.mimetype,
+      baseUrl,
+    );
+
+    const updated = await this.prisma.movie.update({
+      where: { id },
+      data: { posterUrl },
+    });
+
+    return formatMovieWithTrailer(updated);
   }
 
   async remove(id: number) {
+    const existing = await this.prisma.movie.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Film tidak ditemukan');
+    }
     return this.prisma.movie.delete({
       where: { id },
     });

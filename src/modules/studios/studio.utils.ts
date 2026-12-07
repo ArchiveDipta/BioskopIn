@@ -1,3 +1,5 @@
+import { getYoutubeEmbedUrl } from '../movies/movie.utils';
+
 const MOVIE_SUMMARY_SELECT = {
   id: true,
   title: true,
@@ -78,7 +80,13 @@ export function formatStudioWithMovieTitle<T extends StudioWithShowtimes>(studio
   const allShowtimeTitles = allShowtimeMovies.map((m) => m.title);
 
   const orderedShowtimeTitles = upcomingTitles.length > 0 ? upcomingTitles : allShowtimeTitles;
-  const resolvedMovie = studio.movie ?? upcomingShowtimes[0]?.movie ?? allShowtimeMovies[0] ?? null;
+  const rawMovie = studio.movie ?? upcomingShowtimes[0]?.movie ?? allShowtimeMovies[0] ?? null;
+  const resolvedMovie = rawMovie
+    ? {
+        ...rawMovie,
+        trailerEmbedUrl: getYoutubeEmbedUrl(rawMovie.trailerUrl),
+      }
+    : null;
   const resolvedMovieTitle = studio.movieTitle || orderedShowtimeTitles[0] || resolvedMovie?.title || null;
   const movieTitles = Array.from(
     new Set([

@@ -62,7 +62,17 @@ interface StudioWithShowtimes {
 export declare function formatStudioWithMovieTitle<T extends StudioWithShowtimes>(studio: T): Omit<T, "showtimes"> & {
     rows: number | null;
     seatsPerRow: number | null;
-    movie: MovieSummary;
+    movie: {
+        trailerEmbedUrl: string | null;
+        id: number;
+        title: string;
+        description: string | null;
+        duration: number;
+        posterUrl: string | null;
+        trailerUrl: string | null;
+        category: string | null;
+        ageRating: string | null;
+    } | null;
     movieTitle: string | null;
     movieTitles: string[];
     screeningTimes: string[];

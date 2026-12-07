@@ -10,8 +10,8 @@ import { StorageModule } from './modules/storage/storage.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { StudiosModule } from './modules/studios/studios.module';
 import { CinemasModule } from './modules/cinemas/cinemas.module';
-import { FoodsModule } from './modules/foods/foods.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -22,9 +22,9 @@ import { ReviewsModule } from './modules/reviews/reviews.module';
     AnalyticsModule,
     StorageModule,
     AuthModule,
+    UsersModule,
     StudiosModule,
     CinemasModule,
-    FoodsModule,
     ReviewsModule,
   ],
   controllers: [AppController],

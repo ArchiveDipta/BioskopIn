@@ -5,7 +5,7 @@ import { CreateCategoryDto } from './dto/create-category.dto';
 export declare class MoviesController {
     private readonly moviesService;
     constructor(moviesService: MoviesService);
-    create(createMovieDto: CreateMovieDto, file?: Express.Multer.File): Promise<{
+    create(createMovieDto: CreateMovieDto, file: Express.Multer.File | undefined, req: any): Promise<{
         category: string | null;
         title: string;
         description: string | null;
@@ -14,6 +14,8 @@ export declare class MoviesController {
         trailerUrl: string | null;
         ageRating: string | null;
         id: number;
+    } & {
+        trailerEmbedUrl: string | null;
     }>;
     getCategories(): Promise<{
         name: string;
@@ -47,6 +49,8 @@ export declare class MoviesController {
         trailerUrl: string | null;
         ageRating: string | null;
         id: number;
+    } & {
+        trailerEmbedUrl: string | null;
     })[]>;
     findOne(id: number): Promise<{
         showtimes: ({
@@ -86,8 +90,10 @@ export declare class MoviesController {
         trailerUrl: string | null;
         ageRating: string | null;
         id: number;
+    } & {
+        trailerEmbedUrl: string | null;
     }>;
-    update(id: number, updateMovieDto: UpdateMovieDto, file?: Express.Multer.File): Promise<{
+    uploadPoster(id: number, files: Express.Multer.File[], req: any): Promise<{
         category: string | null;
         title: string;
         description: string | null;
@@ -96,6 +102,20 @@ export declare class MoviesController {
         trailerUrl: string | null;
         ageRating: string | null;
         id: number;
+    } & {
+        trailerEmbedUrl: string | null;
+    }>;
+    update(id: number, updateMovieDto: UpdateMovieDto, file: Express.Multer.File | undefined, req: any): Promise<{
+        category: string | null;
+        title: string;
+        description: string | null;
+        duration: number;
+        posterUrl: string | null;
+        trailerUrl: string | null;
+        ageRating: string | null;
+        id: number;
+    } & {
+        trailerEmbedUrl: string | null;
     }>;
     remove(id: number): Promise<{
         category: string | null;

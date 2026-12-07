@@ -54,7 +54,17 @@ export declare class StudiosController {
     }, "showtimes"> & {
         rows: number | null;
         seatsPerRow: number | null;
-        movie: import("./studio.utils").MovieSummary;
+        movie: {
+            trailerEmbedUrl: string | null;
+            id: number;
+            title: string;
+            description: string | null;
+            duration: number;
+            posterUrl: string | null;
+            trailerUrl: string | null;
+            category: string | null;
+            ageRating: string | null;
+        } | null;
         movieTitle: string | null;
         movieTitles: string[];
         screeningTimes: string[];
@@ -114,7 +124,17 @@ export declare class StudiosController {
     }, "showtimes"> & {
         rows: number | null;
         seatsPerRow: number | null;
-        movie: import("./studio.utils").MovieSummary;
+        movie: {
+            trailerEmbedUrl: string | null;
+            id: number;
+            title: string;
+            description: string | null;
+            duration: number;
+            posterUrl: string | null;
+            trailerUrl: string | null;
+            category: string | null;
+            ageRating: string | null;
+        } | null;
         movieTitle: string | null;
         movieTitles: string[];
         screeningTimes: string[];
@@ -177,7 +197,17 @@ export declare class StudiosController {
     }, "showtimes"> & {
         rows: number | null;
         seatsPerRow: number | null;
-        movie: import("./studio.utils").MovieSummary;
+        movie: {
+            trailerEmbedUrl: string | null;
+            id: number;
+            title: string;
+            description: string | null;
+            duration: number;
+            posterUrl: string | null;
+            trailerUrl: string | null;
+            category: string | null;
+            ageRating: string | null;
+        } | null;
         movieTitle: string | null;
         movieTitles: string[];
         screeningTimes: string[];
@@ -234,7 +264,17 @@ export declare class StudiosController {
     }, "showtimes"> & {
         rows: number | null;
         seatsPerRow: number | null;
-        movie: import("./studio.utils").MovieSummary;
+        movie: {
+            trailerEmbedUrl: string | null;
+            id: number;
+            title: string;
+            description: string | null;
+            duration: number;
+            posterUrl: string | null;
+            trailerUrl: string | null;
+            category: string | null;
+            ageRating: string | null;
+        } | null;
         movieTitle: string | null;
         movieTitles: string[];
         screeningTimes: string[];

@@ -22,7 +22,8 @@ export declare class MoviesService {
         id: number;
         createdAt: Date;
     }>;
-    create(createMovieDto: CreateMovieDto, file?: Express.Multer.File): Promise<{
+    private normalizeOptionalText;
+    create(createMovieDto: CreateMovieDto, file?: Express.Multer.File, baseUrl?: string): Promise<{
         category: string | null;
         title: string;
         description: string | null;
@@ -31,6 +32,8 @@ export declare class MoviesService {
         trailerUrl: string | null;
         ageRating: string | null;
         id: number;
+    } & {
+        trailerEmbedUrl: string | null;
     }>;
     findAllActive(category?: string): Promise<({
         showtimes: {
@@ -49,6 +52,8 @@ export declare class MoviesService {
         trailerUrl: string | null;
         ageRating: string | null;
         id: number;
+    } & {
+        trailerEmbedUrl: string | null;
     })[]>;
     findOne(id: number): Promise<{
         showtimes: ({
@@ -88,8 +93,10 @@ export declare class MoviesService {
         trailerUrl: string | null;
         ageRating: string | null;
         id: number;
+    } & {
+        trailerEmbedUrl: string | null;
     }>;
-    update(id: number, updateMovieDto: any, file?: Express.Multer.File): Promise<{
+    update(id: number, updateMovieDto: any, file?: Express.Multer.File, baseUrl?: string): Promise<{
         category: string | null;
         title: string;
         description: string | null;
@@ -98,6 +105,20 @@ export declare class MoviesService {
         trailerUrl: string | null;
         ageRating: string | null;
         id: number;
+    } & {
+        trailerEmbedUrl: string | null;
+    }>;
+    uploadPoster(id: number, file: Express.Multer.File, baseUrl?: string): Promise<{
+        category: string | null;
+        title: string;
+        description: string | null;
+        duration: number;
+        posterUrl: string | null;
+        trailerUrl: string | null;
+        ageRating: string | null;
+        id: number;
+    } & {
+        trailerEmbedUrl: string | null;
     }>;
     remove(id: number): Promise<{
         category: string | null;

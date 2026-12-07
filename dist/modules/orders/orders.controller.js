@@ -58,7 +58,7 @@ let OrdersController = class OrdersController {
 exports.OrdersController = OrdersController;
 __decorate([
     (0, common_1.Post)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Membuat pesanan tiket baru & F&B (Checkout)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Membuat pesanan tiket baru (Checkout)' }),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),

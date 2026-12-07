@@ -39,10 +39,11 @@ export class AuthService {
     });
 
     const payload = { email: user.email, sub: user.id, role: user.role };
+    const { password: _, ...safeUser } = user;
     return {
       message: 'Registrasi Berhasil',
       access_token: this.jwtService.sign(payload),
-      user,
+      user: safeUser,
     };
   }
 
@@ -65,10 +66,11 @@ export class AuthService {
     }
 
     const payload = { email: user.email, sub: user.id, role: user.role };
+    const { password: _, ...safeUser } = user;
     return {
       message: 'Login Berhasil',
       access_token: this.jwtService.sign(payload),
-      user,
+      user: safeUser,
     };
   }
 
@@ -103,9 +105,10 @@ export class AuthService {
     }
 
     const payload = { email: user.email, sub: user.id, role: user.role };
+    const { password: _, ...safeUser } = user;
     return {
       access_token: this.jwtService.sign(payload),
-      user,
+      user: safeUser,
     };
   }
 
