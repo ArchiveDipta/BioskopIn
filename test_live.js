@@ -237,26 +237,84 @@ async function run() {
   );
   console.log('   Status:', hold.status, '| Pesan:', hold.body.message);
 
-  // 4. Checkout Order Tiket (Tanpa F&B)
-  console.log('\n4. Testing Checkout Order Tiket...');
-  const checkout = await request(
-    'POST',
-    '/orders',
-    {
-      showtimeId: showtime.body.id,
-      seatIds: [seat1, seat2],
-    },
-    user1Token,
-  );
-  console.log('   Status:', checkout.status, '| Order ID:', checkout.body.id);
-  console.log('   Status Pembayaran:', checkout.body.status, '| Total Harga: Rp', checkout.body.totalPrice);
-  const orderId = checkout.body.id;
-  const bookingCode = checkout.body.bookingCode;
+  // 4. Checkout Order Tiket dengan Upload Bukti Pembayaran (picture)
+  console.log('\n4. Testing Checkout Order Tiket + Upload Bukti Pembayaran (picture)...');
+  const orderForm = new FormData();
+  orderForm.append('showtimeId', String(showtime.body.id));
+  orderForm.append('seatIds', JSON.stringify([seat1, seat2]));
+  orderForm.append('picture', new Blob([pngBuffer], { type: 'image/png' }), 'bukti-bayar.png');
 
-  // 5. Testing Payment Simulation (PENDING -> SUCCESS)
-  console.log('\n5. Testing Pembayaran Pesanan (Simulate Pay)...');
-  const payRes = await request('POST', `/orders/${orderId}/pay`, null, user1Token);
-  console.log('   Status:', payRes.status, '| Status Baru:', payRes.body.status);
+  const checkoutFetch = await fetch(BASE_URL + '/orders', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + user1Token },
+    body: orderForm,
+  });
+  const checkoutBody = await checkoutFetch.json();
+  if (checkoutFetch.status !== 201 || checkoutBody.status !== 'PENDING' || !checkoutBody.picture) {
+    throw new Error('POST /orders dengan picture gagal: ' + JSON.stringify(checkoutBody));
+  }
+  const proofFetch = await fetch(checkoutBody.picture);
+  if (proofFetch.status !== 200) {
+    throw new Error('Foto bukti pembayaran tidak bisa dibuka: HTTP ' + proofFetch.status);
+  }
+  console.log('   Status:', checkoutFetch.status, '| Order ID:', checkoutBody.id, '| Status Pembayaran:', checkoutBody.status);
+  console.log('   Picture tersimpan & bisa dibuka (HTTP 200):', checkoutBody.picture);
+  const orderId = checkoutBody.id;
+  const bookingCode = checkoutBody.bookingCode;
+
+  // 5. Testing Admin View Bukti Pembayaran & Verifikasi (PENDING -> SUCCESS)
+  console.log('\n5. Testing Admin View Bukti Pembayaran & Verifikasi...');
+  const pendingOrders = await request('GET', '/orders/pending', null, adminToken);
+  if (pendingOrders.status !== 200 || !pendingOrders.body.some((o) => o.id === orderId && o.picture)) {
+    throw new Error('Admin tidak bisa melihat order PENDING beserta picture: ' + JSON.stringify(pendingOrders.body));
+  }
+  const adminViewProof = await request('GET', `/orders/${orderId}/payment-proof`, null, adminToken);
+  if (adminViewProof.status !== 200 || adminViewProof.body.picture !== checkoutBody.picture) {
+    throw new Error('GET /orders/:id/payment-proof gagal: ' + JSON.stringify(adminViewProof.body));
+  }
+
+  // Pastikan user biasa TIDAK bisa verifikasi pembayaran sendiri
+  const selfVerifyAttempt = await request('PATCH', `/orders/${orderId}/verify-payment`, { status: 'SUCCESS' }, user1Token);
+  if (selfVerifyAttempt.status !== 403) {
+    throw new Error('User biasa seharusnya ditolak 403 saat verifikasi payment, dapat: ' + selfVerifyAttempt.status);
+  }
+
+  // Pastikan QR Code belum bisa dibuka sebelum diverifikasi Admin
+  const qrBeforeVerify = await request('GET', `/orders/${orderId}/qrcode`, null, user1Token);
+  if (qrBeforeVerify.status !== 400) {
+    throw new Error('QR Code seharusnya ditolak 400 sebelum diverifikasi admin, dapat: ' + qrBeforeVerify.status);
+  }
+
+  // Admin menyetujui bukti pembayaran
+  const verifyPayRes = await request('PATCH', `/orders/${orderId}/verify-payment`, { status: 'SUCCESS' }, adminToken);
+  if (verifyPayRes.status !== 200 || verifyPayRes.body.status !== 'SUCCESS' || !verifyPayRes.body.paidAt) {
+    throw new Error('PATCH /orders/:id/verify-payment gagal: ' + JSON.stringify(verifyPayRes.body));
+  }
+  console.log('   Admin memverifikasi pembayaran -> Status:', verifyPayRes.body.status, '| paidAt:', verifyPayRes.body.paidAt);
+
+  // Testing upload proof terpisah & penolakan Admin (seat release)
+  const seat3 = seatsRes.body[2].id;
+  const order2 = await request('POST', '/orders', { showtimeId: showtime.body.id, seatIds: [seat3] }, user1Token);
+  const uploadProofForm = new FormData();
+  uploadProofForm.append('picture', new Blob([pngBuffer], { type: 'image/png' }), 'bukti-2.png');
+  const uploadProof2 = await fetch(`${BASE_URL}/orders/${order2.body.id}/payment-proof`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + user1Token },
+    body: uploadProofForm,
+  });
+  if (uploadProof2.status !== 201) {
+    throw new Error('POST /orders/:id/payment-proof gagal: ' + uploadProof2.status);
+  }
+  const rejectPay = await request('PATCH', `/orders/${order2.body.id}/verify-payment`, { status: 'FAILED' }, adminToken);
+  if (rejectPay.status !== 200 || rejectPay.body.status !== 'FAILED') {
+    throw new Error('Admin reject payment gagal: ' + JSON.stringify(rejectPay.body));
+  }
+  const seatsAfterReject = await request('GET', `/showtimes/${showtime.body.id}/seats`);
+  const seat3State = seatsAfterReject.body.find((s) => s.id === seat3);
+  if (!seat3State?.isAvailable) {
+    throw new Error('Kursi seharusnya kembali AVAILABLE setelah pembayaran ditolak Admin');
+  }
+  console.log('   Upload proof terpisah & reject admin (kursi dilepas kembali) sukses!');
 
   // 6. Testing QR Code E-Ticket
   console.log('\n6. Testing QR Code E-Ticket...');
@@ -278,17 +336,8 @@ async function run() {
   );
   console.log('   Status:', reviewRes.status, '| Rating:', reviewRes.body.rating);
 
-  // 9. Testing Midtrans Webhook
-  console.log('\n9. Testing Midtrans Payment Webhook...');
-  const webhookRes = await request('POST', '/orders/payment-webhook', {
-    order_id: `ORDER-${orderId}-${bookingCode}`,
-    transaction_status: 'settlement',
-    payment_type: 'qris',
-  });
-  console.log('   Status:', webhookRes.status, '| Response:', webhookRes.body.message);
-
   console.log('\n========================================================================');
-  console.log('🎉 SELURUH PENGUJIAN BERHASIL 100% (USERS, MOVIE UPLOAD/TRAILER, NO F&B)! 🎉');
+  console.log('🎉 SELURUH PENGUJIAN BERHASIL 100% (PAYMENT PROOF + ADMIN VERIFY)! 🎉');
   console.log('========================================================================');
 }
 

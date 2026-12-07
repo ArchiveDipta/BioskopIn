@@ -160,6 +160,7 @@ model Order {
   totalPrice  Float
   status      OrderStatus   @default(PENDING)
   bookingCode String        @unique // 8 characters random string
+  picture     String?       // Bukti pembayaran (URL foto yang diupload user)
   snapToken   String?
   paymentUrl  String?
   paymentType String?

@@ -23,7 +23,7 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('BioskopIn API')
     .setDescription('Dokumentasi API untuk Sistem Tiket Bioskop')
-    .setVersion('1.2')
+    .setVersion('1.3')
     .addBearerAuth()
     .build();
     

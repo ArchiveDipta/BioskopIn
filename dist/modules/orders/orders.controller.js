@@ -14,24 +14,30 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrdersController = void 0;
 const common_1 = require("@nestjs/common");
+const platform_express_1 = require("@nestjs/platform-express");
 const orders_service_1 = require("./orders.service");
 const checkout_order_dto_1 = require("./dto/checkout-order.dto");
 const update_order_status_dto_1 = require("./dto/update-order-status.dto");
 const verify_ticket_dto_1 = require("./dto/verify-ticket.dto");
+const verify_payment_dto_1 = require("./dto/verify-payment.dto");
 const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const roles_guard_1 = require("../../common/guards/roles.guard");
 const roles_decorator_1 = require("../../common/decorators/roles.decorator");
+const request_util_1 = require("../../common/utils/request.util");
 let OrdersController = class OrdersController {
     ordersService;
     constructor(ordersService) {
         this.ordersService = ordersService;
     }
-    checkout(checkoutDto, req) {
-        return this.ordersService.checkout(req.user.id, checkoutDto);
+    checkout(checkoutDto, files, req) {
+        return this.ordersService.checkout(req.user.id, checkoutDto, files?.[0], (0, request_util_1.getRequestBaseUrl)(req));
     }
-    simulatePay(id, req) {
-        return this.ordersService.simulatePay(id, req.user);
+    uploadPaymentProof(id, files, pictureUrl, req) {
+        return this.ordersService.uploadPaymentProof(id, req.user, files?.[0], pictureUrl, (0, request_util_1.getRequestBaseUrl)(req));
+    }
+    payWithProof(id, files, pictureUrl, req) {
+        return this.ordersService.uploadPaymentProof(id, req.user, files?.[0], pictureUrl, (0, request_util_1.getRequestBaseUrl)(req));
     }
     verifyTicket(verifyDto) {
         return this.ordersService.verifyTicket(verifyDto.bookingCode);
@@ -39,14 +45,23 @@ let OrdersController = class OrdersController {
     findMyOrders(req) {
         return this.ordersService.findMyOrders(req.user.id);
     }
+    findPendingOrders() {
+        return this.ordersService.findPendingOrders();
+    }
     findAll() {
         return this.ordersService.findAll();
+    }
+    getPaymentProof(id, req) {
+        return this.ordersService.getPaymentProof(id, req.user);
     }
     findOne(id, req) {
         return this.ordersService.findOne(id, req.user);
     }
     getQrCode(id, req) {
         return this.ordersService.generateQrCode(id, req.user);
+    }
+    verifyPayment(id, verifyDto) {
+        return this.ordersService.updateStatus(id, verifyDto);
     }
     updateStatus(id, updateDto) {
         return this.ordersService.updateStatus(id, updateDto);
@@ -58,26 +73,99 @@ let OrdersController = class OrdersController {
 exports.OrdersController = OrdersController;
 __decorate([
     (0, common_1.Post)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Membuat pesanan tiket baru (Checkout)' }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.AnyFilesInterceptor)({ limits: { fileSize: 5 * 1024 * 1024 } })),
+    (0, swagger_1.ApiConsumes)('multipart/form-data', 'application/json'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            required: ['showtimeId', 'seatIds'],
+            properties: {
+                showtimeId: { type: 'integer', example: 1 },
+                seatIds: {
+                    type: 'array',
+                    items: { type: 'integer' },
+                    example: [1, 2],
+                },
+                picture: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Foto bukti pembayaran (JPG/PNG/WEBP/GIF, maks 5MB) atau URL gambar',
+                },
+            },
+        },
+    }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Membuat pesanan tiket baru dengan foto bukti pembayaran (Checkout)',
+    }),
     __param(0, (0, common_1.Body)()),
-    __param(1, (0, common_1.Req)()),
+    __param(1, (0, common_1.UploadedFiles)()),
+    __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [checkout_order_dto_1.CheckoutDto, Object]),
+    __metadata("design:paramtypes", [checkout_order_dto_1.CheckoutDto, Object, Object]),
     __metadata("design:returntype", void 0)
 ], OrdersController.prototype, "checkout", null);
 __decorate([
-    (0, common_1.Post)(':id/pay'),
-    (0, swagger_1.ApiOperation)({ summary: 'Simulasi pembayaran pesanan tiket (Mengubah status PENDING -> SUCCESS)' }),
+    (0, common_1.Post)(':id/payment-proof'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.AnyFilesInterceptor)({ limits: { fileSize: 5 * 1024 * 1024 } })),
+    (0, swagger_1.ApiConsumes)('multipart/form-data', 'application/json'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                picture: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Foto bukti pembayaran (JPG/PNG/WEBP/GIF, maks 5MB)',
+                },
+            },
+            required: ['picture'],
+        },
+    }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Upload / perbarui foto bukti pembayaran untuk pesanan yang masih PENDING',
+    }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Req)()),
+    __param(1, (0, common_1.UploadedFiles)()),
+    __param(2, (0, common_1.Body)('picture')),
+    __param(3, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, Object]),
+    __metadata("design:paramtypes", [Number, Object, Object, Object]),
     __metadata("design:returntype", void 0)
-], OrdersController.prototype, "simulatePay", null);
+], OrdersController.prototype, "uploadPaymentProof", null);
+__decorate([
+    (0, common_1.Post)(':id/pay'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.AnyFilesInterceptor)({ limits: { fileSize: 5 * 1024 * 1024 } })),
+    (0, swagger_1.ApiConsumes)('multipart/form-data', 'application/json'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                picture: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Foto bukti pembayaran (JPG/PNG/WEBP/GIF, maks 5MB)',
+                },
+            },
+            required: ['picture'],
+        },
+    }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Upload foto bukti pembayaran pesanan (menunggu verifikasi admin)',
+    }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.UploadedFiles)()),
+    __param(2, (0, common_1.Body)('picture')),
+    __param(3, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Object, Object, Object]),
+    __metadata("design:returntype", void 0)
+], OrdersController.prototype, "payWithProof", null);
 __decorate([
     (0, common_1.Post)('verify-ticket'),
     (0, roles_decorator_1.Roles)('ADMIN'),
-    (0, swagger_1.ApiOperation)({ summary: 'Verifikasi tiket bioskop & check-in penonton oleh staf (Khusus Admin)' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Verifikasi tiket bioskop & check-in penonton oleh staf (Khusus Admin)',
+    }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [verify_ticket_dto_1.VerifyTicketDto]),
@@ -92,13 +180,34 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], OrdersController.prototype, "findMyOrders", null);
 __decorate([
+    (0, common_1.Get)('pending'),
+    (0, roles_decorator_1.Roles)('ADMIN'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Melihat daftar pesanan PENDING beserta foto bukti pembayaran untuk diverifikasi (Khusus Admin)',
+    }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], OrdersController.prototype, "findPendingOrders", null);
+__decorate([
     (0, common_1.Get)(),
     (0, roles_decorator_1.Roles)('ADMIN'),
-    (0, swagger_1.ApiOperation)({ summary: 'Mengambil seluruh data pesanan (Khusus Admin)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Mengambil seluruh data pesanan beserta bukti pembayaran (Khusus Admin)' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], OrdersController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)(':id/payment-proof'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Melihat foto bukti pembayaran pesanan (Khusus Admin atau pemilik pesanan)',
+    }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Object]),
+    __metadata("design:returntype", void 0)
+], OrdersController.prototype, "getPaymentProof", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Mengambil detail satu pesanan (Hanya pemilik atau Admin)' }),
@@ -110,13 +219,25 @@ __decorate([
 ], OrdersController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Get)(':id/qrcode'),
-    (0, swagger_1.ApiOperation)({ summary: 'Mendapatkan QR Code E-Ticket (DataURL Gambar)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Mendapatkan QR Code E-Ticket (Setelah diverifikasi Admin)' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)
 ], OrdersController.prototype, "getQrCode", null);
+__decorate([
+    (0, common_1.Patch)(':id/verify-payment'),
+    (0, roles_decorator_1.Roles)('ADMIN'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Verifikasi bukti pembayaran pesanan oleh Admin (SUCCESS / FAILED / CANCELLED)',
+    }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, verify_payment_dto_1.VerifyPaymentDto]),
+    __metadata("design:returntype", void 0)
+], OrdersController.prototype, "verifyPayment", null);
 __decorate([
     (0, common_1.Patch)(':id/status'),
     (0, roles_decorator_1.Roles)('ADMIN'),

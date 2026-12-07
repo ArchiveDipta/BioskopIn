@@ -41,15 +41,12 @@ var __importStar = (this && this.__importStar) || (function () {
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrdersService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../prisma/prisma.service");
+const storage_service_1 = require("../storage/storage.service");
 const QRCode = __importStar(require("qrcode"));
-const axios_1 = __importDefault(require("axios"));
 const ORDER_TICKETS_INCLUDE = {
     tickets: {
         include: {
@@ -65,51 +62,28 @@ const ORDER_TICKETS_INCLUDE = {
 };
 let OrdersService = class OrdersService {
     prisma;
-    constructor(prisma) {
+    storageService;
+    constructor(prisma, storageService) {
         this.prisma = prisma;
+        this.storageService = storageService;
     }
     generateBookingCode() {
         return Math.random().toString(36).substring(2, 10).toUpperCase();
     }
-    async createPaymentSession(order, user) {
-        const serverKey = process.env.MIDTRANS_SERVER_KEY;
-        if (serverKey) {
-            try {
-                const auth = Buffer.from(serverKey + ':').toString('base64');
-                const res = await axios_1.default.post('https://app.sandbox.midtrans.com/snap/v1/transactions', {
-                    transaction_details: {
-                        order_id: `ORDER-${order.id}-${order.bookingCode}`,
-                        gross_amount: Math.round(order.totalPrice),
-                    },
-                    customer_details: {
-                        first_name: user?.name || 'Customer',
-                        email: user?.email || 'customer@bioskopin.com',
-                    },
-                }, {
-                    headers: {
-                        Authorization: `Basic ${auth}`,
-                        'Content-Type': 'application/json',
-                    },
-                });
-                return {
-                    snapToken: res.data.token,
-                    paymentUrl: res.data.redirect_url,
-                };
-            }
-            catch (err) {
-                console.error('Midtrans Snap Error:', err?.response?.data || err?.message);
-            }
+    async resolvePictureUrl(file, pictureUrl, baseUrl) {
+        if (file) {
+            this.storageService.validateImageFile(file);
+            const filename = `proof-${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+            return this.storageService.uploadFile('payment-proofs', filename, file.buffer, file.mimetype, baseUrl);
         }
-        return {
-            snapToken: `mock_snap_${order.bookingCode}`,
-            paymentUrl: `https://bioskopin-production.up.railway.app/orders/${order.id}/pay`,
-        };
+        const trimmed = pictureUrl?.trim();
+        return trimmed ? trimmed : null;
     }
-    async checkout(userId, checkoutDto) {
+    async checkout(userId, checkoutDto, file, baseUrl) {
         const { showtimeId, seatIds } = checkoutDto;
+        const picture = await this.resolvePictureUrl(file, checkoutDto.picture, baseUrl);
         try {
             const order = await this.prisma.$transaction(async (tx) => {
-                const user = await tx.user.findUnique({ where: { id: userId } });
                 const showtime = await tx.showtime.findUnique({
                     where: { id: showtimeId },
                 });
@@ -142,18 +116,12 @@ let OrdersService = class OrdersService {
                         totalPrice,
                         status: 'PENDING',
                         bookingCode,
-                    },
-                });
-                const paymentSession = await this.createPaymentSession(newOrder, user);
-                const updatedOrder = await tx.order.update({
-                    where: { id: newOrder.id },
-                    data: {
-                        snapToken: paymentSession.snapToken,
-                        paymentUrl: paymentSession.paymentUrl,
+                        picture,
+                        paymentType: picture ? 'MANUAL_TRANSFER' : null,
                     },
                 });
                 const orderTicketsData = seatIds.map((seatId) => ({
-                    orderId: updatedOrder.id,
+                    orderId: newOrder.id,
                     showtimeId,
                     seatId,
                     price: showtime.price,
@@ -168,11 +136,14 @@ let OrdersService = class OrdersService {
                         userId,
                     },
                 });
-                return updatedOrder;
+                return newOrder;
             });
             return this.prisma.order.findUnique({
                 where: { id: order.id },
-                include: ORDER_TICKETS_INCLUDE,
+                include: {
+                    user: { select: { id: true, name: true, email: true } },
+                    ...ORDER_TICKETS_INCLUDE,
+                },
             });
         }
         catch (error) {
@@ -182,24 +153,72 @@ let OrdersService = class OrdersService {
             throw error;
         }
     }
-    async simulatePay(orderId, user) {
+    async uploadPaymentProof(orderId, user, file, pictureUrl, baseUrl) {
         const order = await this.prisma.order.findUnique({ where: { id: orderId } });
         if (!order)
             throw new common_1.NotFoundException('Pesanan tidak ditemukan');
         if (user.role !== 'ADMIN' && order.userId !== user.id) {
-            throw new common_1.ForbiddenException('Anda tidak berhak membayar pesanan ini');
+            throw new common_1.ForbiddenException('Anda tidak berhak mengunggah bukti pembayaran untuk pesanan ini');
         }
         if (order.status === 'SUCCESS') {
-            throw new common_1.ConflictException('Pesanan ini sudah berhasil dibayar sebelumnya');
+            throw new common_1.ConflictException('Pesanan ini sudah diverifikasi lunas oleh admin');
         }
-        return this.prisma.order.update({
+        if (order.status === 'CANCELLED' || order.status === 'FAILED') {
+            throw new common_1.BadRequestException(`Pesanan tidak valid untuk pembayaran (Status: ${order.status})`);
+        }
+        const resolvedPicture = await this.resolvePictureUrl(file, pictureUrl, baseUrl);
+        if (!resolvedPicture) {
+            throw new common_1.BadRequestException('Foto bukti pembayaran (picture) wajib diunggah');
+        }
+        const updatedOrder = await this.prisma.order.update({
             where: { id: orderId },
             data: {
-                status: 'SUCCESS',
-                paidAt: new Date(),
-                paymentType: 'MOCK_SIMULATION',
+                picture: resolvedPicture,
+                paymentType: 'MANUAL_TRANSFER',
             },
-            include: ORDER_TICKETS_INCLUDE,
+            include: {
+                user: { select: { id: true, name: true, email: true } },
+                ...ORDER_TICKETS_INCLUDE,
+            },
+        });
+        return {
+            message: 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi admin.',
+            order: updatedOrder,
+        };
+    }
+    async getPaymentProof(orderId, user) {
+        const order = await this.prisma.order.findUnique({
+            where: { id: orderId },
+            include: {
+                user: { select: { id: true, name: true, email: true } },
+                ...ORDER_TICKETS_INCLUDE,
+            },
+        });
+        if (!order) {
+            throw new common_1.NotFoundException('Pesanan tidak ditemukan');
+        }
+        if (user.role !== 'ADMIN' && order.userId !== user.id) {
+            throw new common_1.ForbiddenException('Anda tidak berhak melihat bukti pembayaran pesanan ini');
+        }
+        return {
+            orderId: order.id,
+            bookingCode: order.bookingCode,
+            status: order.status,
+            totalPrice: order.totalPrice,
+            picture: order.picture,
+            paidAt: order.paidAt,
+            createdAt: order.createdAt,
+            user: order.user,
+        };
+    }
+    async findPendingOrders() {
+        return this.prisma.order.findMany({
+            where: { status: 'PENDING' },
+            include: {
+                user: { select: { id: true, name: true, email: true } },
+                ...ORDER_TICKETS_INCLUDE,
+            },
+            orderBy: { createdAt: 'desc' },
         });
     }
     async handleMidtransWebhook(body) {
@@ -246,6 +265,9 @@ let OrdersService = class OrdersService {
         }
         if (user.role !== 'ADMIN' && order.userId !== user.id) {
             throw new common_1.ForbiddenException('Anda tidak berhak mengakses tiket ini');
+        }
+        if (order.status !== 'SUCCESS') {
+            throw new common_1.BadRequestException(`Tiket belum dapat diakses karena pembayaran belum diverifikasi admin (Status: ${order.status})`);
         }
         const qrCodeDataUrl = await QRCode.toDataURL(order.bookingCode, {
             width: 300,
@@ -336,9 +358,35 @@ let OrdersService = class OrdersService {
         const order = await this.prisma.order.findUnique({ where: { id } });
         if (!order)
             throw new common_1.NotFoundException('Pesanan tidak ditemukan');
+        const nextStatus = updateDto.status;
+        if (nextStatus === 'FAILED' || nextStatus === 'CANCELLED') {
+            return this.prisma.$transaction(async (tx) => {
+                await tx.orderTicket.deleteMany({ where: { orderId: id } });
+                return tx.order.update({
+                    where: { id },
+                    data: { status: nextStatus },
+                    include: {
+                        user: { select: { id: true, name: true, email: true } },
+                        ...ORDER_TICKETS_INCLUDE,
+                    },
+                });
+            });
+        }
         return this.prisma.order.update({
             where: { id },
-            data: { status: updateDto.status },
+            data: {
+                status: nextStatus,
+                ...(nextStatus === 'SUCCESS'
+                    ? {
+                        paidAt: order.paidAt || new Date(),
+                        paymentType: order.paymentType || 'MANUAL_TRANSFER',
+                    }
+                    : {}),
+            },
+            include: {
+                user: { select: { id: true, name: true, email: true } },
+                ...ORDER_TICKETS_INCLUDE,
+            },
         });
     }
     async remove(id) {
@@ -354,6 +402,7 @@ let OrdersService = class OrdersService {
 exports.OrdersService = OrdersService;
 exports.OrdersService = OrdersService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        storage_service_1.StorageService])
 ], OrdersService);
 //# sourceMappingURL=orders.service.js.map
